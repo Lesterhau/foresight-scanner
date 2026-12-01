@@ -1,7 +1,7 @@
 {
   "name": "foresight-scanner",
   "productName": "Foresight Scanner",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Horizon-scanning console for Step 2 of the Houston Foresight Framework. Bring your own AI and search keys.",
   "main": "main.js",
   "private": true,

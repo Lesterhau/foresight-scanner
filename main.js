@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const engines = require("./lib/engines");
 const llm = require("./lib/llm");
+const openrouterAuth = require("./lib/openrouter-auth");
 const pkg = require("./package.json");
 
 let autoUpdater = null;
@@ -12,8 +13,8 @@ try { autoUpdater = require("electron-updater").autoUpdater; } catch { /* update
 if (process.env.FSD_SMOKE_DIR) app.setPath("userData", process.env.FSD_SMOKE_DIR); // test runs use a throwaway folder
 const DATA = app.getPath("userData");
 const FILES = { store: path.join(DATA, "store.json"), settings: path.join(DATA, "settings.json"), page: path.join(DATA, "console") };
-const KEY_NAMES = ["OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "COMPAT_API_KEY", "BRAVE_API_KEY", "OPENALEX_API_KEY", "GITHUB_TOKEN"];
-const DEFAULTS = { provider: "openai", models: {}, baseUrl: "", repo: pkg.consoleRepo || "", pageUpdates: true, appUpdates: true, keys: {} };
+const KEY_NAMES = ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "COMPAT_API_KEY", "BRAVE_API_KEY", "OPENALEX_API_KEY", "GITHUB_TOKEN"];
+const DEFAULTS = { provider: "openrouter", models: {}, baseUrl: "", repo: pkg.consoleRepo || "", pageUpdates: true, appUpdates: true, keys: {} };
 const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 
 let mainWin = null, settingsWin = null;
@@ -94,7 +95,7 @@ function buildMenu() {
   const isMac = process.platform === "darwin";
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(isMac ? [{ role: "appMenu" }] : []),
-    { label: "File", submenu: [{ label: "Settingsâ€¦", accelerator: "CmdOrCtrl+,", click: openSettings }, { type: "separator" }, { label: "Open data folder", click: () => shell.openPath(DATA) }, { type: "separator" }, isMac ? { role: "close" } : { role: "quit" }] },
+    { label: "File", submenu: [{ label: "Settings…", accelerator: "CmdOrCtrl+,", click: openSettings }, { type: "separator" }, { label: "Open data folder", click: () => shell.openPath(DATA) }, { type: "separator" }, isMac ? { role: "close" } : { role: "quit" }] },
     { role: "editMenu" },
     { label: "View", submenu: [{ role: "reload" }, { role: "toggleDevTools" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
     { label: "Help", submenu: [
@@ -156,6 +157,23 @@ handle("settings:test", async (e, what) => {
   return `${aiName() || "The AI provider"} answered using ${r.model}: ${r.text.slice(0, 80)}`;
 });
 handle("app:open-settings", () => openSettings());
+// Sign in with OpenRouter: the browser opens, the person signs in and approves, and the new key arrives here.
+// The suggested $10 credit limit on the new key is only a default; the person can change it on OpenRouter's page.
+handle("openrouter:signin", async () => {
+  const smokeOpen = process.env.FSD_SMOKE_DIR && process.env.FSD_OPENROUTER_BASE; // tests: "visit" the page without a browser
+  const key = await openrouterAuth.signIn({
+    base: llm.OPENROUTER_BASE, limit: 10,
+    open: smokeOpen ? (url) => { fetch(url).catch(() => {}); } : (url) => shell.openExternal(url),
+  });
+  setKey("OPENROUTER_API_KEY", key);
+  settings.provider = "openrouter";
+  writeJson(FILES.settings, settings);
+  buildMenu();
+  if (mainWin) mainWin.loadFile(path.join(currentPage().dir, "console.html"));
+  if (settingsWin) settingsWin.focus();
+  return publicSettings();
+});
+handle("openrouter:cancel", () => { openrouterAuth.cancel(); return true; });
 
 /* ---------- smoke test (npm run smoke): load the console, exercise the bridge, print a report, quit ---------- */
 function smokeTest() {
@@ -206,6 +224,27 @@ function smokeTest() {
     let report;
     try { report = await mainWin.webContents.executeJavaScript(js); } catch (e) { report = { error: errMsg(e) }; }
     await new Promise((r) => setTimeout(r, 400));
+    if (process.env.FSD_OPENROUTER_BASE) {
+      // Sign in with OpenRouter against the mock server, through the real Settings window, then test the AI.
+      openSettings();
+      await new Promise((r) => settingsWin.webContents.once("did-finish-load", r));
+      const js2 = `(async () => {
+        const wait = async (fn, ms) => { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await new Promise(r => setTimeout(r, 200)); } return null; };
+        await wait(() => document.querySelector("input[name=prov]"), 5000);
+        const o = { radios: [...document.querySelectorAll("input[name=prov]")].map(r => r.value + (r.checked ? "*" : "")).join(" ") };
+        o.button = (document.getElementById("orSignIn") || {}).textContent;
+        document.getElementById("orSignIn").click();
+        o.status = await wait(() => /Connected|cancel|Couldn|didn|timed/i.test(document.getElementById("orStatus").textContent) && document.getElementById("orStatus").textContent, 20000);
+        o.after = (document.getElementById("orSignIn") || {}).textContent;
+        document.getElementById("testAi").click();
+        o.test = await wait(() => { const t = document.getElementById("aiOut").textContent; return !/testing/i.test(t) && t; }, 20000);
+        return o;
+      })()`;
+      try { report.openrouter = await settingsWin.webContents.executeJavaScript(js2); } catch (e) { report.openrouter = { error: errMsg(e) }; }
+      report.openrouter.savedKey = getKey("OPENROUTER_API_KEY") ? "saved (" + (settings.keys.OPENROUTER_API_KEY.enc ? "encrypted" : "plain") + ")" : "none";
+      report.openrouter.provider = settings.provider;
+      report.openrouter.aiName = aiName();
+    }
     process.stdout.write("SMOKE " + JSON.stringify({ report, errors, storeFile: fs.existsSync(FILES.store) }, null, 1) + "\n");
     app.quit();
   });

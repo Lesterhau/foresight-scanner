@@ -6,11 +6,15 @@ It includes **Negative space** analysis: the drivers people *should* be talking 
 
 ## Bring your own keys
 
-Nobody shares anyone else's keys. On first launch the app opens **Settings**, where each person adds:
+Nobody shares anyone else's keys. On first launch the app opens **Settings**.
+
+**The easy way: Sign in with OpenRouter.** Click the button, sign in to OpenRouter in your browser (a Google account works), and click Authorize. The app receives its own key automatically; there is nothing to copy or paste. OpenRouter gives access to GPT, Gemini, Claude and many other models from one account. Scans are paid from the credit you add at openrouter.ai/settings/credits; the key the app gets has a suggested $10 spending limit, which you can change before approving.
+
+Or add keys yourself:
 
 | What | Needed? | Where to get it |
 |---|---|---|
-| An AI provider key: **OpenAI** (ChatGPT), **Google Gemini**, **Anthropic** (Claude), or any **OpenAI-compatible** endpoint (OpenRouter, Groq, a local Ollama or LM Studio) | Yes, to read results | platform.openai.com, aistudio.google.com, console.anthropic.com |
+| An AI provider: **OpenRouter** (sign-in button), or a key for **OpenAI** (ChatGPT), **Google Gemini**, **Anthropic** (Claude), or any **OpenAI-compatible** endpoint (Groq, a local Ollama or LM Studio) | Yes, to read results | openrouter.ai, platform.openai.com, aistudio.google.com, console.anthropic.com |
 | **Brave Search API** key | Strongly recommended (web and news search) | brave.com/search/api |
 | OpenAlex key, GitHub token | Optional (higher limits) | openalex.org, github.com/settings/tokens |
 
@@ -63,5 +67,6 @@ Test runs that shouldn't touch your real data: set `FSD_SMOKE_DIR` to an empty f
 - `app/console.html`: the scanning console (the same page that runs as a Claude artifact), wrapped by `scripts/sync-page.js`.
 - `app/shim.js`: gives the console the `window.claude` interface it expects. Storage goes to a local JSON file, AI calls go to your chosen provider, searches go to the engines below, and exports open a save dialog.
 - `lib/engines.js`: search engines (Brave web and news, GDELT, OpenAlex, arXiv, Federal Register, Hacker News, GitHub), normalised to one result shape.
-- `lib/llm.js`: one completion call over OpenAI, Gemini, Anthropic and OpenAI-compatible APIs.
+- `lib/llm.js`: one completion call over OpenRouter, OpenAI, Gemini, Anthropic and OpenAI-compatible APIs.
+- `lib/openrouter-auth.js`: "Sign in with OpenRouter" (OAuth PKCE with a one-time listener on localhost that receives the new key).
 - `main.js` / `preload.js`: the Electron app, encrypted settings, and a narrow bridge with a fixed list of channels.

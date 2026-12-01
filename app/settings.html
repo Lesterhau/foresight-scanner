@@ -29,6 +29,9 @@ button:disabled{opacity:.5;cursor:default}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;margin:8px 0 0}
 .saved{color:var(--ok);font-size:13px;font-weight:400}.warn{color:var(--warn)}
 a{color:var(--accent)}
+.signin{margin-top:12px;border:1px solid var(--accent);border-radius:8px;padding:12px 14px}
+.signin ol{margin:6px 0;padding-left:22px}
+summary{cursor:pointer;color:var(--accent)}
 .bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line);margin-top:16px}
 </style>
 </head>
@@ -39,7 +42,7 @@ a{color:var(--accent)}
 
 <section>
 <h2>AI provider</h2>
-<p class="lead">Reads search results, tags signals and runs the negative-space analysis. A chat subscription (ChatGPT Plus, Gemini app, Copilot, Claude Pro) does not include an API key: API use is billed separately by each provider, and some offer a free tier.</p>
+<p class="lead">Reads search results, tags signals and runs the negative-space analysis. The easiest choice is <b>OpenRouter</b>: you sign in once in your browser and the app connects by itself. A chat subscription (ChatGPT Plus, Gemini app, Copilot, Claude Pro) does not include API access; AI use here is billed separately.</p>
 <div class="prov" id="prov"></div>
 <div id="provFields"></div>
 <button type="button" id="testAi" style="margin-top:10px">Test AI connection</button>
