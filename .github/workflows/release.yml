@@ -35,7 +35,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # The Intel Mac runner builds both the Intel and Apple-chip Mac apps; GitHub's Apple-chip
+        # runners are often too busy to pick up a job at all.
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
