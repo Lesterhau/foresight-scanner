@@ -1,33 +1,70 @@
 # Foresight Scanner
 
-A desktop horizon-scanning console for **Step 2 (Scanning) of the Houston Foresight Framework**. It runs STEEPLE-tagged searches across hundreds of source types and many languages, has an AI read the results and pull out signals of change, and keeps an inbox and signal library on your own computer.
+A desktop app for **Step 2 (Scanning) of the Houston Foresight Framework**. Type in a topic, and it searches news, research, government, tech and many other kinds of sources, has an AI pick out signals of change, and keeps your inbox and signal library on your own computer. Its **Negative space** tab shows what people *should* be talking about for your topic but aren't.
 
-It includes **Negative space** analysis: the drivers people *should* be talking about for a topic but aren't. The AI maps the drivers a serious conversation would be expected to cover, the app counts how often your scan actually mentions each one (by sphere: mainstream, expert, policy, market, fringe), targeted probes tell a true silence apart from a gap in your sources, and the AI suggests why each silence exists.
+## Download
 
-## Bring your own keys
+Click the one for your computer. The download starts right away.
 
-Nobody shares anyone else's keys. On first launch the app opens **Settings**.
+| Your computer | Download |
+|---|---|
+| **Windows** | [**Download for Windows**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Setup.exe) |
+| **Mac with an Apple chip** (M1, M2, M3, M4…) | [**Download for Mac (Apple chip)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-arm64.dmg) |
+| **Older Mac with an Intel chip** | [**Download for Mac (Intel)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-x64.dmg) |
 
-**The easy way: Sign in with OpenRouter.** Click the button, sign in to OpenRouter in your browser (a Google account works), and click Authorize. The app receives its own key automatically; there is nothing to copy or paste. OpenRouter gives access to GPT, Gemini, Claude and many other models from one account. Scans are paid from the credit you add at openrouter.ai/settings/credits; the key the app gets has a suggested $10 spending limit, which you can change before approving.
+Not sure which Mac you have? Click the Apple menu (top-left corner of the screen) → **About This Mac**. If it says **Chip: Apple M…**, use the Apple chip download; if it says **Processor: Intel**, use the Intel one.
 
-Or add keys yourself:
+These links always give you the newest version.
+
+## Install on Windows
+
+1. Open your **Downloads** folder and double-click **Foresight-Scanner-Setup**.
+2. Windows may show a blue box saying **"Windows protected your PC"**. This appears because the app is new and not from a big company. Click **More info**, then **Run anyway**.
+3. Click **Next** through the installer, then **Finish**. Foresight Scanner opens, and you'll find it in the Start menu from now on.
+
+The app updates itself when a new version comes out.
+
+## Install on Mac
+
+1. Open your **Downloads** folder and double-click the **Foresight-Scanner-Mac** file.
+2. In the window that opens, drag **Foresight Scanner** onto the **Applications** folder.
+3. Open **Applications** and double-click **Foresight Scanner**. The first time, your Mac will say it can't check the app for malicious software, because the app is new and not from a big company. Click **Done** (or **OK**).
+4. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the message about Foresight Scanner. Confirm with your password if asked. You only do this once.
+
+On a Mac, download new versions from the links above when they come out.
+
+## First time you open it: connect an AI
+
+The app needs an AI to read search results. Each person uses their own account, so nobody pays for anyone else's scans.
+
+1. The **Settings** window opens by itself, with **OpenRouter (easiest)** selected.
+2. Click **Sign in with OpenRouter**. A page opens in your web browser.
+3. Sign in, or create a free account. You can use your Google account.
+4. Click **Authorize**. Go back to the app: it says **Connected ✓**.
+5. Add a few dollars of credit at [openrouter.ai/settings/credits](https://openrouter.ai/settings/credits). Scans use a little at a time, and the app's connection has a $10 spending limit unless you change it.
+6. Click **Test AI connection** to check, then close Settings and start scanning.
+
+Optional: a free **Brave Search** key adds general web and news results. Get one at [brave.com/search/api](https://brave.com/search/api/) and paste it in Settings under **Search**.
+
+Settings is always under **File → Settings** (Ctrl+, on Windows, Cmd+, on Mac).
+
+## More options for AI and search keys
+
+Instead of OpenRouter, you can paste your own key for OpenAI (ChatGPT), Google Gemini or Anthropic (Claude), or use any OpenAI-compatible service (Groq, or a local Ollama or LM Studio).
 
 | What | Needed? | Where to get it |
 |---|---|---|
-| An AI provider: **OpenRouter** (sign-in button), or a key for **OpenAI** (ChatGPT), **Google Gemini**, **Anthropic** (Claude), or any **OpenAI-compatible** endpoint (Groq, a local Ollama or LM Studio) | Yes, to read results | openrouter.ai, platform.openai.com, aistudio.google.com, console.anthropic.com |
-| **Brave Search API** key | Strongly recommended (web and news search) | brave.com/search/api |
+| An AI provider: **OpenRouter** (sign-in button), or a key for **OpenAI**, **Google Gemini**, **Anthropic**, or an **OpenAI-compatible** endpoint | Yes, to read results | openrouter.ai, platform.openai.com, aistudio.google.com, console.anthropic.com |
+| **Brave Search API** key | Recommended (web and news search) | brave.com/search/api |
 | OpenAlex key, GitHub token | Optional (higher limits) | openalex.org, github.com/settings/tokens |
 
-Chat subscriptions (ChatGPT Plus, the Gemini app, Microsoft Copilot, Claude Pro) don't include API access: API use is billed separately by each provider. Gemini and Brave have free tiers; check their current limits. Microsoft Copilot has no API for this, so Copilot users can pick any of the other providers.
+Chat subscriptions (ChatGPT Plus, the Gemini app, Microsoft Copilot, Claude Pro) don't include API access; AI use in this app is billed separately. Microsoft Copilot has no API for this, so Copilot users can sign in with OpenRouter instead.
 
 Keys are encrypted with the operating system's key store (Windows DPAPI or the macOS Keychain) and are sent only to the service they belong to. The console page itself is blocked from making any network request; everything goes through the app.
 
-## Install
+## How the analysis works
 
-Download the installer for your system from the **Releases** page:
-
-- **Windows:** `Foresight-Scanner-Setup-x.y.z.exe`. The build is unsigned, so SmartScreen may say "Windows protected your PC": choose **More info → Run anyway**.
-- **macOS:** the `.dmg`: the one ending in `-arm64` for Apple-silicon Macs (M1 and later), the other for older Intel Macs. The build is unsigned, so the first time, right-click the app and choose **Open**, or allow it under System Settings → Privacy & Security. Automatic updates on macOS need a signed build, so Mac users download new versions by hand.
+**Negative space** finds the drivers people should be talking about but aren't. The AI maps the drivers a serious conversation would be expected to cover, the app counts how often your scan actually mentions each one (by sphere: mainstream, expert, policy, market, fringe), targeted probes tell a true silence apart from a gap in your sources, and the AI suggests why each silence exists.
 
 ## Updates
 
