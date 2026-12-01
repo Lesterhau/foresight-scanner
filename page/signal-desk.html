@@ -1,0 +1,1316 @@
+<title>Foresight Scanning Console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Houston Framework step rail across the top, then a tabbed console: Scan brief → Sources & launchpad → Auto-scan → Inbox → Signal library */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#132029; --muted:#5a6b78; --line:#d9e0e6; --soft:#e9eef2;
+  --accent:#1d5fbf; --accent-ink:#ffffff; --accent-soft:#e3ecfa; --warn:#b4471f; --ok:#2f7d4f; --amber:#a86a00;
+  --c-S:#d0583f; --c-T:#2f74d0; --c-Ec:#b48419; --c-En:#3a8f57; --c-P:#7d55c0; --c-L:#23908f; --c-Et:#c04a86;
+  --f-display:"Archivo","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --shadow:0 10px 40px rgba(19,32,41,.18);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e161c; --panel:#152129; --ink:#e5edf2; --muted:#93a5b2; --line:#26353f; --soft:#1b2a33;
+  --accent:#6aa3f2; --accent-ink:#0b1620; --accent-soft:#1c2f47; --warn:#f08a62; --ok:#6cc48f; --amber:#e0a940;
+  --c-S:#ec7f68; --c-T:#6aa3f2; --c-Ec:#dcb04a; --c-En:#6cc48f; --c-P:#a888e4; --c-L:#4cc2c0; --c-Et:#e47bb0;
+  --shadow:0 10px 40px rgba(0,0,0,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e161c; --panel:#152129; --ink:#e5edf2; --muted:#93a5b2; --line:#26353f; --soft:#1b2a33;
+  --accent:#6aa3f2; --accent-ink:#0b1620; --accent-soft:#1c2f47; --warn:#f08a62; --ok:#6cc48f; --amber:#e0a940;
+  --c-S:#ec7f68; --c-T:#6aa3f2; --c-Ec:#dcb04a; --c-En:#6cc48f; --c-P:#a888e4; --c-L:#4cc2c0; --c-Et:#e47bb0;
+  --shadow:0 10px 40px rgba(0,0,0,.5); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h2.sec{font:700 18px/1.2 var(--f-display);margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:75ch;font-size:14px}
+
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+header.top .wrap{padding-block:16px 0;display:grid;gap:14px}
+.titlerow{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end;justify-content:space-between}
+.brand h1{font:800 26px/1.1 var(--f-display);letter-spacing:-.01em;margin:0}
+.brand p{margin:4px 0 0;color:var(--muted);max-width:70ch;font-size:14px}
+.readout{display:flex;gap:22px;flex-wrap:wrap}
+.stat{display:grid;gap:2px}
+.stat b{font:600 22px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.stat span{font:500 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.steps{display:flex;gap:0;overflow-x:auto;font-size:12.5px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.steps span{flex:1 0 auto;padding:6px 12px;color:var(--muted);border-right:1px solid var(--line);white-space:nowrap}
+.steps span:last-child{border-right:0}
+.steps span b{font-family:var(--f-mono);margin-right:6px}
+.steps span.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:2px}
+nav.tabs a{padding:10px 14px;text-decoration:none;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav.tabs a .badge{font:500 11px var(--f-mono);background:var(--soft);border-radius:999px;padding:1px 7px;margin-left:6px;color:var(--ink)}
+main{padding-block:22px 60px}
+
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.danger{color:var(--warn)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:16px}
+.field{display:grid;gap:4px;min-width:0}
+.field>span,.lbl-up{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea,input.txt,select.txt{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.field small{color:var(--muted);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tog{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;user-select:none;background:var(--panel)}
+.tog input{accent-color:var(--accent);margin:0}
+.tog.on{background:var(--accent-soft);border-color:var(--accent)}
+.tog .x{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 0 0 2px;font-size:14px;line-height:1}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radio{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;flex:1 1 220px;min-width:0}
+.radio input{accent-color:var(--accent);margin-top:4px}
+.radio b{display:block;font-size:14px}
+.radio small{color:var(--muted);font-size:12.5px}
+.radio.on{border-color:var(--accent);background:var(--accent-soft)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);padding:10px 12px;border-radius:6px;background:var(--soft)}
+.note.warn{color:var(--warn);background:transparent;border:1px solid var(--warn)}
+.mono{font-family:var(--f-mono);font-size:12.5px}
+code.q{display:block;font:12.5px/1.45 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+details.more summary{cursor:pointer;color:var(--accent);font-size:13px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg);position:sticky;top:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+
+/* sources */
+.groups{display:grid;gap:12px}
+details.grp{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+details.grp>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:12px 16px;flex-wrap:wrap}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary h3{margin:0;font:700 15px var(--f-display);flex:1;min-width:180px}
+details.grp>summary .cnt{font:12px var(--f-mono);color:var(--muted)}
+details.grp>summary::after{content:"+";font:500 16px var(--f-mono);color:var(--muted)}
+details.grp[open]>summary::after{content:"–"}
+.srcs{border-top:1px solid var(--line);display:grid}
+.src{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.src:last-child{border-bottom:0}
+@media (max-width:640px){.src{grid-template-columns:minmax(0,1fr)}}
+.src .nm{font-weight:600;font-size:14px}
+.src .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.qlinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qlinks a{font:12px var(--f-mono);border:1px solid var(--line);border-radius:4px;padding:2px 7px;text-decoration:none;color:var(--accent);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qlinks a:hover{border-color:var(--accent)}
+.qlinks select{padding:3px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:12.5px}
+.flag{font:600 10px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:3px 5px;border-radius:3px;border:1px solid var(--line);color:var(--muted);margin-left:4px;vertical-align:1px}
+.flag.login{color:var(--amber);border-color:var(--amber)}
+
+/* run */
+.progress{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.st-ok{color:var(--ok)} .st-blocked{color:var(--amber)} .st-err{color:var(--warn)} .st-run{color:var(--accent)}
+
+/* hits */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .search{flex:1 1 240px;min-width:0}
+.toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.list{display:grid;gap:10px}
+.hit{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px}
+.hit h3{margin:0;font:600 16px/1.3 var(--f-body);text-wrap:balance}
+.hit h3 a{color:var(--ink);text-decoration:none}
+.hit h3 a:hover{text-decoration:underline}
+.hit .orig{font-size:13px;color:var(--muted);margin:2px 0 0}
+.hit .sum{color:var(--muted);font-size:14px;margin:4px 0 0}
+.hit .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;color:var(--muted)}
+.hit .acts{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:600px){.hit{grid-template-columns:minmax(0,1fr)}.hit .acts{justify-content:flex-start}}
+.kind{font:600 10.5px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:3px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.kind.k-wildcard{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.kind.k-scan{background:transparent;border-style:dashed}
+.kind.k-silence{background:transparent;border-style:dotted;border-width:2px;color:var(--c-Et);border-color:var(--c-Et)}
+.vd{display:inline-block;font:600 11px/1 "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.vd.silent{color:var(--c-Et)}.vd.blind{color:var(--c-T)}.vd.under{color:var(--c-Ec)}.vd.siloed{color:var(--c-P)}.vd.covered{color:var(--muted)}.vd.pending{color:var(--muted);border-style:dashed}
+.sph{display:flex;gap:3px;align-items:flex-end;height:26px}.sph i{display:block;width:12px;background:var(--line);border-radius:2px 2px 0 0;min-height:2px}.sph i.on{background:var(--ink)}
+.drv-name{font-weight:600}.drv-why{color:var(--muted);font-size:13px;margin-top:2px}.drv-note{font-size:13px;margin-top:6px;padding:8px 10px;border-left:3px solid var(--c-Et);background:var(--soft)}
+.lang{font:600 10.5px var(--f-mono);border:1px solid var(--line);border-radius:3px;padding:2px 5px;color:var(--ink);text-transform:uppercase}
+.steeple{display:inline-flex;gap:3px}
+.sl{font:600 10.5px/1 var(--f-mono);color:#fff;padding:3px 5px;border-radius:3px}
+.hz{font:500 12px var(--f-mono);border:1px solid var(--line);border-radius:3px;padding:1px 5px;color:var(--ink)}
+.dots{display:inline-flex;gap:2px;vertical-align:middle}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.dots.n i.on{background:var(--amber)}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:36px 24px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);font:700 18px var(--f-display);margin:0 0 6px}
+
+/* library */
+.libgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.libgrid{grid-template-columns:minmax(0,1fr)}}
+details.facet{border-bottom:1px solid var(--line);padding:8px 0}
+details.facet summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font:600 11px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:4px 0}
+details.facet summary::-webkit-details-marker{display:none}
+details.facet summary::after{content:"+";font:500 14px var(--f-mono)}
+details.facet[open] summary::after{content:"–"}
+.opts{display:grid;gap:1px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:4px;cursor:pointer;font-size:13.5px}
+.opt:hover{background:var(--soft)}
+.opt input{accent-color:var(--accent);margin:0}
+.opt .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt .n{font:12px var(--f-mono);color:var(--muted)}
+.opt.zero{opacity:.45}
+.sw{width:10px;height:10px;border-radius:2px;flex:none;display:inline-block}
+.chartbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-x:auto}
+.chartbox svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.chartbox svg text{fill:var(--muted);font-family:var(--f-body)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{cursor:pointer}
+
+dialog{border:1px solid var(--line);border-radius:10px;padding:0;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(10,18,24,.45)}
+.dlg-head{display:flex;justify-content:space-between;gap:12px;padding:18px 20px 10px;border-bottom:1px solid var(--line)}
+.dlg-head h2{margin:0;font:700 19px/1.25 var(--f-display)}
+.dlg-body{padding:16px 20px;display:grid;gap:12px}
+.dlg-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--line)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.form .full{grid-column:1/-1}
+@media (max-width:560px){.form{grid-template-columns:minmax(0,1fr)}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:6px;font-size:14px;z-index:50;box-shadow:var(--shadow);max-width:calc(100vw - 32px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="titlerow">
+      <div class="brand">
+        <h1>Foresight Scanning Console</h1>
+        <p>Step 2 of the Houston Framework. Turn one topic into thousands of futures-oriented queries in every language, sweep the web, news, research, law, social and fringe sources, and triage what comes back into a signal library.</p>
+      </div>
+      <div class="readout">
+        <div class="stat"><b id="sQueries">0</b><span>Queries planned</span></div>
+        <div class="stat"><b id="sInbox">0</b><span>In inbox</span></div>
+        <div class="stat"><b id="sKept">0</b><span>Signals kept</span></div>
+      </div>
+    </div>
+    <div class="steps" aria-label="Houston Framework steps">
+      <span><b>1</b>Framing</span><span class="on"><b>2</b>Scanning</span><span><b>3</b>Futures</span><span><b>4</b>Visioning</span><span><b>5</b>Planning</span><span><b>6</b>Acting</span>
+    </div>
+    <nav class="tabs" aria-label="Console sections">
+      <a href="#brief" data-tab="brief">1 · Scan brief</a>
+      <a href="#sources" data-tab="sources">2 · Sources &amp; launchpad</a>
+      <a href="#run" data-tab="run">3 · Auto-scan</a>
+      <a href="#inbox" data-tab="inbox">4 · Inbox<span class="badge" id="bInbox">0</span></a>
+      <a href="#library" data-tab="library">5 · Signal library<span class="badge" id="bKept">0</span></a>
+      <a href="#silence" data-tab="silence">6 · Negative space</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="globalNote"></div>
+  <section id="t-brief" hidden></section>
+  <section id="t-sources" hidden></section>
+  <section id="t-run" hidden></section>
+  <section id="t-inbox" hidden></section>
+  <section id="t-library" hidden></section>
+  <section id="t-silence" hidden></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+"use strict";
+/* ================= reference data ================= */
+const PHRASES=["of the future","of tomorrow","implications","emerging","long term","trend","by the year","vision","scenario","radical","wildcard","sea change","the next __ years","2030","2035","2040","2045","2050","crossroads","dilemma","disruption","fringe"];
+const EXTRA_PHRASES=["weak signal","megatrend","foresight","forecast","outlook","breakthrough","next generation","speculative","manifesto","moonshot","prototype","pilot program"];
+const KINDS=[["scan","Scan hit"],["trend","Trend"],["issue","Issue"],["plan","Plan"],["projection","Projection"],["obstacle","Obstacle"],["wildcard","Wild card"],["silence","Negative space"]];
+const TABS=["brief","sources","run","inbox","library","silence"];
+const STEEPLE=[["S","Social"],["T","Technological"],["Ec","Economic"],["En","Environmental"],["P","Political"],["L","Legal"],["Et","Ethical"]];
+const HORIZONS=[["H1","H1 · 0–3 yrs"],["H2","H2 · 3–10 yrs"],["H3","H3 · 10+ yrs"]];
+const FORCES=[["push","Push of the present"],["pull","Pull of the future"],["weight","Weight of history"]];
+const KIND_COL={scan:"var(--muted)",trend:"var(--c-T)",issue:"var(--c-P)",plan:"var(--c-En)",projection:"var(--c-Ec)",obstacle:"var(--c-S)",wildcard:"var(--ink)",silence:"var(--c-Et)"};
+/* code, English name, native name, hl, gl, GDELT language, countries where spoken */
+const LANGS=[
+["en","English","English","en","US","english","US GB CA ZA NG KE GH UG TZ ZM ZW BW NA LR SL GM MW RW SS LS SZ MU SC ER IN AU NZ IE"],
+["es","Spanish","Español","es","ES","spanish","ES MX AR CO CL PE VE GQ"],
+["pt","Portuguese","Português","pt-BR","BR","portuguese","BR PT AO MZ CV GW ST"],
+["fr","French","Français","fr","FR","french","FR BE CA LU SN CI CM CD CG ML NE BF TD GA GN BJ TG MG DZ MA TN DJ KM CF BI RW SC"],
+["de","German","Deutsch","de","DE","german","DE AT CH BE LU"],
+["it","Italian","Italiano","it","IT","italian","IT"],
+["ru","Russian","Русский","ru","RU","russian","RU BY KZ"],
+["zh","Chinese","中文","zh-CN","CN","chinese","CN TW SG HK"],
+["ja","Japanese","日本語","ja","JP","japanese","JP"],
+["ko","Korean","한국어","ko","KR","korean","KR"],
+["ar","Arabic","العربية","ar","SA","arabic","SA EG AE DZ MA IQ JO KW LB LY MR OM PS QA SD SY TN YE BH KM DJ SO TD"],
+["hi","Hindi","हिन्दी","hi","IN","hindi","IN"],
+["bn","Bengali","বাংলা","bn","BD","bengali","BD IN"],
+["ur","Urdu","اردو","ur","PK","urdu","PK IN"],
+["fa","Persian","فارسی","fa","IR","persian","IR AF"],
+["tr","Turkish","Türkçe","tr","TR","turkish","TR"],
+["id","Indonesian","Bahasa Indonesia","id","ID","indonesian","ID"],
+["vi","Vietnamese","Tiếng Việt","vi","VN","vietnamese","VN"],
+["th","Thai","ไทย","th","TH","thai","TH"],
+["ms","Malay","Bahasa Melayu","ms","MY","malay","MY"],
+["sw","Swahili","Kiswahili","sw","KE","swahili","KE TZ UG"],
+["ha","Hausa","Hausa","ha","NG","hausa","NG NE"],
+["yo","Yoruba","Yorùbá","yo","NG","yoruba","NG BJ"],
+["am","Amharic","አማርኛ","am","ET","amharic","ET"],
+["pl","Polish","Polski","pl","PL","polish","PL"],
+["uk","Ukrainian","Українська","uk","UA","ukrainian","UA"],
+["nl","Dutch","Nederlands","nl","NL","dutch","NL BE"],
+["el","Greek","Ελληνικά","el","GR","greek","GR"],
+["ro","Romanian","Română","ro","RO","romanian","RO"],
+["cs","Czech","Čeština","cs","CZ","czech","CZ"],
+["hu","Hungarian","Magyar","hu","HU","hungarian","HU"],
+["sv","Swedish","Svenska","sv","SE","swedish","SE"],
+["he","Hebrew","עברית","iw","IL","hebrew","IL"],
+["ta","Tamil","தமிழ்","ta","IN","tamil","IN LK"],
+].map(([code,name,native,hl,gl,gdelt,cc])=>({code,name,native,hl,gl,gdelt,cc:cc.split(" ")}));
+const LANG=Object.fromEntries(LANGS.map(l=>[l.code,l]));
+const BLOCS={
+  BRICS:"BR RU IN CN ZA EG ET IR AE ID",
+  NATO:"US CA GB FR DE IT ES PT NL BE LU DK NO IS PL CZ SK HU RO BG GR TR HR SI AL ME MK EE LV LT FI SE",
+  "African Union":"DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW",
+  "Arab League":"DZ BH KM DJ EG IQ JO KW LB LY MR MA OM PS QA SA SO SD SY TN AE YE",
+};
+const POWERS=new Set(Object.values(BLOCS).join(" ").split(" "));
+
+/* ================= source catalog ================= */
+const GROUPS=[
+["web","Web search engines","General and independent search engines, including small-web engines that surface underground blogs."],
+["news","News & wire services","Aggregators and the GDELT global news index, which covers broadcast, print and web news in 65 languages."],
+["mainstream","Mainstream publications","Wired, NY Times, Rolling Stone, Esquire, The Atlantic, Mother Jones, Newsweek, Time, People and global outlets."],
+["techpop","Popular tech & science media","Popular tech journals and science magazines."],
+["scholarly","Scholarly & academic","Scholarly articles, preprints, research studies and open repositories."],
+["journals","Scientific & academic journals","Leading journal publishers."],
+["dissertations","Dissertations, monographs & textbooks","Doctoral dissertations, monographs, university presses and textbooks."],
+["patents","Patents","Patents filed and granted worldwide."],
+["law","Laws, regulation & legislative record","Laws enacted, Federal Register, regulation, legislative record, hearings and analysis."],
+["gov","Government reports","Federal, state, local and international government reports."],
+["thinktank","Think tanks & research institutes","Policy think tanks across NATO, BRICS, Africa and the Arab world."],
+["labs","Research labs & trials","DARPA and other frontier labs, experiments, research trials."],
+["futures","Futures & foresight community","Futurist journals, foresight institutes and futurist media."],
+["social","Social media","LinkedIn, Facebook, X, Bluesky, Mastodon, Threads, Instagram, Reddit. Most need you to be signed in."],
+["video","Video & streaming","YouTube, TikTok, Twitch, Rumble, Vimeo."],
+["forums","Forums, Q&A & listservs","Topic forums, Q&A sites, Hacker News, mailing lists and listservs."],
+["fringe","Fringe, underground & imageboards","4chan, 8kun, Tumblr, Telegram channels, small-web and underground blogs. Expect unfiltered content."],
+["movements","Movements, fields & radical thinkers","Transhumanism, cyberpunk, biohacking and similar movements; fields like consciousness studies; radical and fringe thinkers, inventors and scientists."],
+["builders","Code, experiments & builders","GitHub, Replit, Hugging Face, Hackaday and maker communities."],
+["startups","Startups & crowdfunding","Startup directories and crowdfunding, including science crowdfunding."],
+["markets","Prediction markets & betting","Polymarket, Kalshi, Metaculus, Manifold, PredictIt and betting odds."],
+["apps","Apps, games & VR","App stores, app ranking trackers, games and virtual reality."],
+["blogs","Blogs, essays & newsletters","Blogs and blog platforms, essays, thought pieces, newsletters and tip sheets (dopesheets)."],
+["books","Books & libraries","Books, digital libraries and archives."],
+["scifi","Science fiction & speculative culture","Science fiction databases, magazines and fan communities."],
+["film","Film, TV & documentaries","Film, short films, documentaries and TV shows."],
+["podcasts","Podcasts & speeches","Podcasts, talks, keynotes and political speeches."],
+["business","Industry, financial & company reports","Industry and sector reports, financial filings, trade journals, company publications and press releases."],
+["surveys","Surveys & polling","Public opinion surveys and polling."],
+["bots","AI agents & bot communities","Places where AI agents and bots post, and communities building them."],
+["intl","Non-English platforms","Native search engines, social networks and forums in China, Russia, Korea, Japan and beyond."],
+];
+const GROUP=Object.fromEntries(GROUPS.map(([id,n,d])=>[id,{id,n,d}]));
+const ENC=encodeURIComponent;
+const MOVEMENTS='transhumanism OR cyberpunk OR biohacking OR solarpunk OR "effective accelerationism" OR degrowth OR longevity OR afrofuturism OR cypherpunk OR posthumanism OR "DIY biology"';
+const FIELDS='"consciousness studies" OR "complexity science" OR "futures studies" OR "anticipatory systems" OR "systems thinking" OR "speculative design"';
+const RADICAL='manifesto OR "fringe science" OR inventor OR "radical idea" OR heterodox OR "thought experiment" OR unconventional OR maverick';
+
+/* src(id, name, group, how, opts) — how: a URL template with {q}, or {sites:[…]} for a site-restricted engine search */
+const SOURCES=[];
+function src(id,n,g,how,o={}){SOURCES.push(Object.assign({id,n,g,langs:"*"},typeof how==="string"?{tpl:how}:how,o));}
+// web
+src("google","Google","web","google");
+src("bing","Bing","web","bing");
+src("brave","Brave Search","web","https://search.brave.com/search?q={q}");
+src("yandex","Yandex","web","https://yandex.com/search/?text={q}");
+src("marginalia","Marginalia (small web)","web","https://search.marginalia.nu/search?query={q}",{simple:true});
+src("wiby","Wiby (classic web)","web","https://wiby.me/?q={q}",{simple:true});
+src("ddg","DuckDuckGo","web","https://duckduckgo.com/?q={q}",{noauto:true,note:"blocks automated reading"});
+// news
+src("gnews","Google News","news","gnews");
+src("bingnews","Bing News","news","https://www.bing.com/news/search?q={q}&setlang={hl}&cc={gl}");
+src("gdelt","GDELT global news index","news","gdelt",{note:"searches 65 languages via machine translation"});
+src("wires",'Wire services',"news",{sites:["reuters.com","apnews.com","afp.com","xinhuanet.com","tass.com","aa.com.tr","efe.com","ansa.it"]});
+src("allafrica","African news","news",{sites:["allafrica.com","news24.com","nation.africa","premiumtimesng.com","theeastafrican.co.ke","dailymaverick.co.za"]});
+src("arabnews","Arab world news","news",{sites:["aljazeera.net","aljazeera.com","alarabiya.net","arabnews.com","thenationalnews.com","ahram.org.eg","asharq.com"]});
+// mainstream
+src("mainA","US magazines A","mainstream",{sites:["wired.com","nytimes.com","rollingstone.com","esquire.com","theatlantic.com","motherjones.com","newsweek.com","time.com"]},{langs:["en"]});
+src("mainB","US magazines B","mainstream",{sites:["people.com","newyorker.com","vox.com","vanityfair.com","harpers.org","slate.com","washingtonpost.com","wsj.com"]},{langs:["en"]});
+src("mainC","Global outlets","mainstream",{sites:["economist.com","ft.com","bbc.com","theguardian.com","scmp.com","dw.com","asia.nikkei.com","thehindu.com"]},{langs:["en"]});
+src("mainD","Major non-English outlets","mainstream",{sites:["lemonde.fr","spiegel.de","elpais.com","folha.uol.com.br","corriere.it","rbc.ru","caixin.com","asahi.com"]});
+// tech pop
+src("techA","Tech journals","techpop",{sites:["technologyreview.com","arstechnica.com","techcrunch.com","theverge.com","spectrum.ieee.org","restofworld.org","404media.co","theinformation.com"]},{langs:["en"]});
+src("sciA","Science magazines","techpop",{sites:["newscientist.com","scientificamerican.com","quantamagazine.org","nautil.us","popsci.com","smithsonianmag.com","sciencenews.org","futurism.com"]},{langs:["en"]});
+// scholarly
+src("scholar","Google Scholar","scholarly","https://scholar.google.com/scholar?q={q}&hl={hl}");
+src("openalex","OpenAlex","scholarly","https://api.openalex.org/works?search={q}&per-page=25",{simple:true,note:"250M works, all languages"});
+src("semschol","Semantic Scholar","scholarly","https://www.semanticscholar.org/search?q={q}",{simple:true,langs:["en"]});
+src("arxiv","arXiv","scholarly","https://arxiv.org/search/?query={q}&searchtype=all",{simple:true,langs:["en"]});
+src("ssrn","SSRN","scholarly","https://papers.ssrn.com/sol3/results.cfm?txtKey_Words={q}",{simple:true,langs:["en"]});
+src("pubmed","PubMed","scholarly","https://pubmed.ncbi.nlm.nih.gov/?term={q}",{langs:["en"]});
+src("core","CORE open access","scholarly","https://core.ac.uk/search?q={q}",{simple:true});
+src("biorxiv","bioRxiv / medRxiv","scholarly",{sites:["biorxiv.org","medrxiv.org","chemrxiv.org","osf.io/preprints"]},{langs:["en"]});
+src("cnki","CNKI & Chinese academic","scholarly",{sites:["cnki.net","wanfangdata.com.cn"]},{langs:["zh"]});
+src("cyberleninka","CyberLeninka (Russian)","scholarly","https://cyberleninka.ru/search?q={q}",{simple:true,langs:["ru"]});
+src("scielo","SciELO (Latin America, Africa)","scholarly",{sites:["scielo.org","scielo.br","redalyc.org","ajol.info"]},{langs:["es","pt","fr","en"]});
+// journals
+src("journalsA","Top journals","journals",{sites:["nature.com","science.org","cell.com","thelancet.com","pnas.org","nejm.org","plos.org","frontiersin.org"]},{langs:["en"]});
+src("journalsB","Journal platforms","journals",{sites:["sciencedirect.com","link.springer.com","onlinelibrary.wiley.com","tandfonline.com","journals.sagepub.com","mdpi.com","jstor.org","academic.oup.com"]},{langs:["en"]});
+// dissertations
+src("oatd","OATD dissertations","dissertations","https://oatd.org/oatd/search?q={q}",{simple:true});
+src("dissert","Dissertation repositories","dissertations",{sites:["proquest.com","ethos.bl.uk","dart-europe.org","theses.fr","escholarship.org","dspace.mit.edu","repository.cam.ac.uk","ndltd.org"]});
+src("presses","University presses & monographs","dissertations",{sites:["cambridge.org","global.oup.com","mitpress.mit.edu","press.princeton.edu","routledge.com","palgrave.com","yalebooks.yale.edu","press.uchicago.edu"]},{langs:["en"]});
+src("textbooks","Textbooks","dissertations",{sites:["openstax.org","libretexts.org","pressbooks.pub","open.umn.edu"]},{langs:["en"]});
+// patents
+src("gpatents","Google Patents","patents","https://patents.google.com/?q={q}");
+src("espacenet","Espacenet","patents","https://worldwide.espacenet.com/patent/search?q={q}",{simple:true});
+src("patentscope","WIPO Patentscope","patents","https://patentscope.wipo.int/search/en/result.jsf?query={q}",{simple:true});
+src("lens","Lens.org","patents","https://www.lens.org/lens/search/patent/list?q={q}",{simple:true});
+// law
+src("fedreg","Federal Register","law","https://www.federalregister.gov/documents/search?conditions%5Bterm%5D={q}",{langs:["en"]});
+src("congress","Congress.gov (bills, record, hearings)","law","congress",{langs:["en"]});
+src("regsgov","Regulations.gov","law","https://www.regulations.gov/search?filter={q}",{simple:true,langs:["en"]});
+src("states","State legislatures","law",{sites:["legiscan.com","ncsl.org","openstates.org"]},{langs:["en"]});
+src("hearings","Legislative hearings & analysis","law",{sites:["congress.gov","c-span.org","crsreports.congress.gov","cbo.gov","govtrack.us"]},{langs:["en"]});
+src("eurlex","EUR-Lex (EU law)","law","https://eur-lex.europa.eu/search.html?text={q}&scope=EURLEX&type=quick&lang={hl2}",{simple:true});
+src("ukleg","UK legislation","law","https://www.legislation.gov.uk/all?text={q}",{simple:true,langs:["en"]});
+src("intlaw","Other national law","law",{sites:["planalto.gov.br","legifrance.gouv.fr","gesetze-im-internet.de","pravo.gov.ru","npc.gov.cn","indiacode.nic.in","boe.es","gazettes.africa"]});
+// gov
+src("govinfo","GovInfo","gov","govinfo",{langs:["en"]});
+src("gao","GAO reports","gov","https://www.gao.gov/search?keyword={q}",{simple:true,langs:["en"]});
+src("usgov","US federal agencies","gov",{sites:[".gov"]},{langs:["en"]});
+src("stategov","State & local government","gov",{sites:["*.state.us",".us","ca.gov","ny.gov","texas.gov","nyc.gov","usmayors.org","nlc.org"]},{langs:["en"]});
+src("intlgov","Intergovernmental bodies","gov",{sites:["un.org","undp.org","oecd.org","worldbank.org","imf.org","who.int","au.int","europa.eu"]});
+src("undl","UN Digital Library","gov","https://digitallibrary.un.org/search?p={q}",{simple:true});
+src("brics","BRICS & national governments","gov",{sites:["gov.br","gov.cn","gov.ru","gov.in","gov.za","gov.eg","gov.ae","go.id"]});
+// think tanks
+src("ttA","US & European think tanks","thinktank",{sites:["rand.org","brookings.edu","csis.org","chathamhouse.org","carnegieendowment.org","cfr.org","atlanticcouncil.org","bruegel.org"]},{langs:["en"]});
+src("ttB","BRICS & Global South think tanks","thinktank",{sites:["valdaiclub.com","orfonline.org","ciis.org.cn","ipea.gov.br","issafrica.org","studies.aljazeera.net","saiia.org.za","russiancouncil.ru"]});
+src("ttC","Tech & society institutes","thinktank",{sites:["pewresearch.org","brookings.edu","datasociety.net","adalovelaceinstitute.org","aspeninstitute.org","newamerica.org","nesta.org.uk","itif.org"]},{langs:["en"]});
+// labs
+src("labs","Frontier research labs","labs",{sites:["darpa.mil","iarpa.gov","arpa-h.gov","aria.org.uk","media.mit.edu","csail.mit.edu","santafe.edu","nokia.com/bell-labs"]},{langs:["en"]});
+src("ailabs","AI & industry labs","labs",{sites:["deepmind.google","research.google","anthropic.com","openai.com","ai.meta.com","microsoft.com/research","research.ibm.com","nvidia.com/research"]},{langs:["en"]});
+src("trials","ClinicalTrials.gov","labs","https://clinicaltrials.gov/search?term={q}",{simple:true,langs:["en"]});
+src("experiment","Science crowdfunding & experiments","labs",{sites:["experiment.com","protocols.io","zenodo.org","osf.io"]},{langs:["en"]});
+// futures
+src("futA","Foresight institutes","futures",{sites:["iftf.org","weforum.org","cifs.dk","futuretodaystrategy.com","millennium-project.org","longnow.org","sitra.fi","oecd.org/strategic-foresight"]});
+src("futB","Futures journals","futures",{sites:["jfsdigital.org","sciencedirect.com/journal/futures","sciencedirect.com/journal/technological-forecasting-and-social-change","foresight-journal.org","emerald.com/insight/publication/issn/1463-6689","worldfuturesreview.com","apf.org"]},{langs:["en"]});
+src("futC","Futurist media","futures",{sites:["futurism.com","bigthink.com","singularityhub.com","newatlas.com","freethink.com","futurity.org","futuretimeline.net","medium.com/predict"]},{langs:["en"]});
+// social
+src("reddit","Reddit","social","https://www.reddit.com/search/?q={q}&sort=relevance&t=year");
+src("x","X (Twitter)","social","https://x.com/search?q={q}&f=live",{login:true});
+src("bsky","Bluesky","social","https://bsky.app/search?q={q}");
+src("mastodon","Mastodon","social","https://mastodon.social/search?q={q}",{login:true});
+src("threads","Threads","social","https://www.threads.net/search?q={q}",{login:true});
+src("linkedin","LinkedIn posts","social","https://www.linkedin.com/search/results/content/?keywords={q}",{login:true});
+src("linkedinA","LinkedIn articles (public)","social",{sites:["linkedin.com/pulse"]});
+src("facebook","Facebook","social","https://www.facebook.com/search/top?q={q}",{login:true});
+src("instagram","Instagram (public)","social",{sites:["instagram.com"]});
+src("mastodonP","Mastodon & fediverse (public)","social",{sites:["mastodon.social","mstdn.social","fosstodon.org","hachyderm.io","mas.to"]});
+// video
+src("youtube","YouTube","video","https://www.youtube.com/results?search_query={q}");
+src("tiktok","TikTok","video","https://www.tiktok.com/search?q={q}",{login:true});
+src("twitch","Twitch","video","https://www.twitch.tv/search?term={q}",{simple:true});
+src("rumble","Rumble","video","https://rumble.com/search/all?q={q}",{simple:true});
+src("vimeo","Vimeo","video","https://vimeo.com/search?q={q}",{simple:true});
+// forums
+src("hn","Hacker News","forums","https://hn.algolia.com/?q={q}&type=story&dateRange=pastYear",{simple:true,langs:["en"]});
+src("lobsters","Lobsters","forums","https://lobste.rs/search?q={q}&what=stories",{simple:true,langs:["en"]});
+src("stackex","Stack Exchange","forums","https://stackexchange.com/search?q={q}",{simple:true,langs:["en"]});
+src("quora","Quora","forums","https://www.quora.com/search?q={q}",{login:true});
+src("lesswrong","LessWrong","forums","https://www.lesswrong.com/search?query={q}",{simple:true,langs:["en"]});
+src("listservs","Listservs & mailing lists","forums",{sites:["groups.google.com","groups.io","mail-archive.com","lists.w3.org","marc.info","listserv.*"]});
+src("forumsGen","Topic forums","forums","topicforum",{note:"adds forum OR community OR discussion"});
+// fringe
+src("4chan","4chan (archive)","fringe","https://archive.4plebs.org/_/search/text/{qpath}/",{simple:true,langs:["en"]});
+src("4chanS","4chan & imageboards","fringe",{sites:["4chan.org","4channel.org","archive.4plebs.org","desuarchive.org"]});
+src("8kun","8kun / 8chan","fringe",{sites:["8kun.top","8chan.moe"]},{langs:["en"]});
+src("tumblr","Tumblr","fringe","https://www.tumblr.com/search/{qpath}",{simple:true});
+src("telegram","Telegram public channels","fringe",{sites:["t.me"]});
+src("underground","Underground & small-web blogs","fringe",{sites:["neocities.org","bearblog.dev","tilde.club","sdf.org","nekoweb.org","geocities.ws"]});
+// movements
+src("movements","Movements (transhumanism, cyberpunk, biohacking…)","movements","mod",{mod:MOVEMENTS});
+src("movSites","Movement communities","movements",{sites:["lesswrong.com","humanityplus.org","diybio.org","astralcodexten.com","solarpunk.net","longevity.technology","effectiveacceleration.tech","extropy.org"]},{langs:["en"]});
+src("fields","Fields & disciplines (consciousness studies…)","movements","mod",{mod:FIELDS});
+src("consc","Consciousness studies","movements",{sites:["imprint.co.uk","consciousness.arizona.edu","assc.caltech.edu","qualiaresearchinstitute.org","psychedelicreview.com","maps.org"]},{langs:["en"]});
+src("radical","Radical & fringe thinkers, inventors, scientists","movements","mod",{mod:RADICAL});
+src("radSites","Heterodox venues","movements",{sites:["edge.org","noemamag.com","palladiummag.com","scientificexploration.org","overcomingbias.com","thepointmag.com","aeon.co","lareviewofbooks.org"]},{langs:["en"]});
+// builders
+src("github","GitHub","builders","https://github.com/search?q={q}&type=repositories",{simple:true});
+src("replit","Replit","builders",{sites:["replit.com"]});
+src("hf","Hugging Face","builders","https://huggingface.co/search/full-text?q={q}",{simple:true,langs:["en"]});
+src("makers","Maker & hacker communities","builders",{sites:["hackaday.com","hackaday.io","instructables.com","hackster.io","makezine.com"]},{langs:["en"]});
+// startups
+src("ph","Product Hunt","startups","https://www.producthunt.com/search?q={q}",{simple:true,langs:["en"]});
+src("kickstarter","Kickstarter","startups","https://www.kickstarter.com/discover/advanced?term={q}",{simple:true});
+src("indiegogo","Indiegogo","startups","https://www.indiegogo.com/explore/all?q={q}",{simple:true});
+src("startdirs","Startup directories & equity crowdfunding","startups",{sites:["ycombinator.com/companies","crunchbase.com","wellfound.com","wefunder.com","republic.com","seedrs.com","startengine.com","f6s.com"]});
+// markets
+src("markets","Prediction markets","markets",{sites:["polymarket.com","kalshi.com","metaculus.com","manifold.markets","predictit.org","gjopen.com"]});
+src("metaculus","Metaculus","markets","https://www.metaculus.com/questions/?search={q}",{simple:true,langs:["en"]});
+src("betting","Betting & odds","markets","odds",{note:"adds odds OR betting OR bookmaker"});
+// apps
+src("play","Google Play","apps","https://play.google.com/store/search?q={q}&c=apps&hl={hl}",{simple:true});
+src("appstore","Apple App Store","apps",{sites:["apps.apple.com"]});
+src("rankings","App ranking trackers","apps",{sites:["appfigures.com","sensortower.com","appmagic.rocks","data.ai","similarweb.com"]},{langs:["en"]});
+src("steam","Steam games","apps","https://store.steampowered.com/search/?term={q}",{simple:true});
+src("vr","Virtual reality","apps",{sites:["meta.com/experiences","sidequestvr.com","vrchat.com","uploadvr.com","roadtovr.com","store.steampowered.com"]});
+// blogs
+src("medium","Medium","blogs","https://medium.com/search?q={q}",{simple:true});
+src("substack","Substack & newsletters","blogs",{sites:["substack.com","beehiiv.com","buttondown.email","ghost.io","mailchi.mp","every.to"]});
+src("blogplat","Blog platforms","blogs",{sites:["blogspot.com","wordpress.com","tumblr.com","typepad.com","livejournal.com","micro.blog","write.as","hashnode.dev"]});
+src("essays","Essays & thought pieces","blogs",{sites:["aeon.co","noemamag.com","edge.org","theconversation.com","project-syndicate.org","psyche.co","worksinprogress.co","thepointmag.com"]});
+src("dopesheets","Dopesheets, tip sheets & briefings","blogs","dope",{note:"adds tip sheet OR dope sheet OR briefing OR insider newsletter"});
+// books
+src("gbooks","Google Books","books","https://www.google.com/search?tbm=bks&q={q}&hl={hl}");
+src("openlib","Open Library","books","https://openlibrary.org/search?q={q}",{simple:true});
+src("goodreads","Goodreads","books","https://www.goodreads.com/search?q={q}",{simple:true});
+src("archive","Internet Archive","books","https://archive.org/search?query={q}",{simple:true});
+// scifi
+src("isfdb","ISFDB (sci-fi database)","scifi","https://www.isfdb.org/cgi-bin/se.cgi?arg={q}&type=All+Titles",{simple:true,langs:["en"]});
+src("sfmags","Sci-fi magazines","scifi",{sites:["reactormag.com","clarkesworldmagazine.com","uncannymagazine.com","lightspeedmagazine.com","strangehorizons.com","asimovs.com","locusmag.com","sf-encyclopedia.com"]},{langs:["en"]});
+src("ao3","Fan fiction & speculative fandom","scifi",{sites:["archiveofourown.org","fanfiction.net","wattpad.com","royalroad.com"]});
+// film
+src("imdb","IMDb (film & TV)","film","https://www.imdb.com/find/?q={q}",{simple:true});
+src("letterboxd","Letterboxd","film","https://letterboxd.com/search/{qpath}/",{simple:true});
+src("shorts","Short films","film",{sites:["shortoftheweek.com","vimeo.com/channels/staffpicks","nfb.ca","omeleto.com","dust.studio"]},{langs:["en"]});
+src("docs","Documentaries","film","mod",{mod:'documentary OR docuseries OR "documentary film"'});
+// podcasts
+src("listennotes","Listen Notes","podcasts","https://www.listennotes.com/search/?q={q}",{simple:true});
+src("applepod","Apple Podcasts","podcasts",{sites:["podcasts.apple.com"]});
+src("spotify","Spotify podcasts","podcasts","https://open.spotify.com/search/{qpath}/podcastAndEpisodes",{simple:true});
+src("ted","TED talks","podcasts","https://www.ted.com/search?q={q}",{simple:true});
+src("speeches","Speeches & keynotes","podcasts","mod",{mod:'speech OR keynote OR remarks OR address OR lecture'});
+// business
+src("edgar","SEC EDGAR full-text","business","https://efts.sec.gov/LATEST/search-index?q={q}",{langs:["en"],simple:true,noauto:true,manual:"https://www.sec.gov/edgar/search/#/q={q}"});
+src("finrep","Annual & financial reports","business","mod",{mod:'"annual report" OR "10-K" OR "investor presentation" OR "earnings call"'});
+src("consult","Industry & sector reports","business",{sites:["mckinsey.com","bcg.com","deloitte.com","pwc.com","gartner.com","accenture.com","kpmg.com","ey.com"]});
+src("trade","Trade journals","business","mod",{mod:'"trade journal" OR "trade magazine" OR "industry news" OR "trade association"'});
+src("press","Company publications & press releases","business",{sites:["prnewswire.com","businesswire.com","globenewswire.com","newswire.ca","einpresswire.com","accessnewswire.com"]});
+// surveys
+src("surveys","Surveys & polling","surveys",{sites:["pewresearch.org","gallup.com","ipsos.com","yougov.com","statista.com","edelman.com","europa.eu/eurobarometer","afrobarometer.org"]});
+src("arabbarom","Regional barometers","surveys",{sites:["arabbarometer.org","latinobarometro.org","asianbarometer.org","worldvaluessurvey.org"]});
+// bots
+src("bots","AI agent & bot boards","bots",{sites:["moltbook.com","huggingface.co/spaces","poe.com","character.ai","botsin.space"]});
+src("botsQ","Agent & bot discussions","bots","mod",{mod:'"AI agent" OR "autonomous agent" OR chatbot OR "bot network" OR "agent swarm"'});
+// intl
+src("baidu","Baidu","intl","https://www.baidu.com/s?wd={q}",{langs:["zh"]});
+src("weibo","Weibo","intl","https://s.weibo.com/weibo?q={q}",{langs:["zh"],login:true});
+src("zhihu","Zhihu","intl","https://www.zhihu.com/search?type=content&q={q}",{langs:["zh"],login:true});
+src("bilibili","Bilibili","intl","https://search.bilibili.com/all?keyword={q}",{langs:["zh"],simple:true});
+src("douyin","Douyin","intl","https://www.douyin.com/search/{qpath}",{langs:["zh"],login:true});
+src("xhs","Xiaohongshu (RED)","intl","https://www.xiaohongshu.com/search_result?keyword={q}",{langs:["zh"],login:true});
+src("vk","VK","intl",{sites:["vk.com"]},{langs:["ru","uk"]});
+src("habr","Habr","intl","https://habr.com/ru/search/?q={q}",{langs:["ru"],simple:true});
+src("naver","Naver","intl","https://search.naver.com/search.naver?query={q}",{langs:["ko"]});
+src("yahoojp","Yahoo! Japan","intl","https://search.yahoo.co.jp/search?p={q}",{langs:["ja"]});
+src("5ch","5ch / 2channel","intl",{sites:["5ch.net","2ch.sc"]},{langs:["ja"]});
+src("note","note.com (Japan)","intl",{sites:["note.com"]},{langs:["ja"]});
+src("sharechat","Indian social & forums","intl",{sites:["sharechat.com","kooapp.com","dailyhunt.in"]},{langs:["hi","bn","ta","ur"]});
+const SRC=Object.fromEntries(SOURCES.map(s=>[s.id,s]));
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lab=(arr,id)=>(arr.find(a=>a[0]===id)||[id,id])[1];
+const safeUrl=u=>{try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:"";}catch{return "";}};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,"");}catch{return "";}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fnv(str){let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+function hash01(str){let h=2166136261;for(const c of String(str)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967295;}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000);}
+const list_=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
+
+/* ================= state ================= */
+const DEFAULT_BRIEF={topic:"",synonyms:[],question:"",horizonYear:2040,nextYears:[10,20,50],
+  phrases:PHRASES.slice(),extra:[],custom:[],langMode:"all",region:"world",languages:LANGS.map(l=>l.code),
+  groups:GROUPS.map(g=>g[0]),bundle:true,siteEngine:"google",translations:{},translatedFor:"",
+  drivers:[],driversFor:"",probes:{},silenceNotes:{}};
+const S={brief:structuredClone(DEFAULT_BRIEF),hits:[],scans:[],tab:"brief",db:null,user:null,me:null,canWrite:false,
+  sample:null,mcp:null,downloads:null,loaded:false,dbState:"connecting",
+  run:{active:false,stop:false,log:[],done:0,total:0,found:0,blocked:0,errors:0,msg:""},
+  inbox:{q:"",group:"",lang:"",steeple:"",kind:"",minRel:0,sort:"novelty"},
+  lib:{q:"",view:"list",f:{kind:new Set(),steeple:new Set(),horizon:new Set(),force:new Set(),group:new Set(),lang:new Set()}},
+  srcLang:{}};
+
+/* ================= query engine ================= */
+function phraseList(B){
+  const out=[];
+  for(const p of [...B.phrases,...B.extra,...B.custom]){
+    if(p==="the next __ years"){for(const n of B.nextYears)out.push(`next ${n} years`);}
+    else out.push(p);
+  }
+  return [...new Set(out)];
+}
+/* US-only mode: languages with sizable US-based media, and sources that are clearly not US-based */
+const US_LANGS=new Set("en es zh vi ko ar fr ru pt hi ja pl fa uk he it de ur bn el ta".split(" "));
+const NON_US=new Set(["yandex","allafrica","arabnews","mainC","mainD","cnki","cyberleninka","scielo","espacenet","patentscope","eurlex","ukleg","intlaw","intlgov","undl","brics","ttB","arabbarom"]);
+const isNonUS=s=>s.g==="intl"||NON_US.has(s.id);
+function activeLangs(B){
+  let codes=B.langMode==="en"?["en"]:B.languages.slice();
+  if(B.region==="powers")codes=codes.filter(c=>LANG[c]&&LANG[c].cc.some(x=>POWERS.has(x)));
+  if(B.region==="us")codes=codes.filter(c=>US_LANGS.has(c));
+  return codes.filter(c=>LANG[c]);
+}
+function langReady(B,code){return code==="en"||!!(B.translations&&B.translations[code]&&B.translatedFor===topicKey(B));}
+const topicKey=B=>[B.topic,...B.synonyms].join("|").toLowerCase();
+function termsFor(B,code){
+  if(code==="en")return [B.topic,...B.synonyms].map(s=>s.trim()).filter(Boolean);
+  const t=B.translations[code];return (t&&Array.isArray(t.term)?t.term:[]).map(String).filter(Boolean);
+}
+function phraseFor(B,code,p){
+  if(code==="en")return p;
+  const t=B.translations[code];return (t&&t.phrases&&t.phrases[p])||p;
+}
+const quote=s=>/^\d+$/.test(s)?s:`"${s.replace(/"/g,"")}"`;
+function termExpr(terms){return terms.length>1?`(${terms.map(quote).join(" OR ")})`:quote(terms[0]||"");}
+/* returns [{label, q}] for one language */
+function queriesFor(B,code,source){
+  const terms=termsFor(B,code);if(!terms.length)return [];
+  const T=termExpr(terms);const plist=phraseList(B).map(p=>phraseFor(B,code,p));
+  if(source&&source.mod)return [{label:"modifiers",q:`${T} (${source.mod})`}];
+  if(source&&source.tpl==="topicforum")return [{label:"forums",q:`${T} (forum OR community OR discussion OR thread)`}];
+  if(source&&source.tpl==="odds")return [{label:"odds",q:`${T} (odds OR betting OR bookmaker OR "prediction market")`}];
+  if(source&&source.tpl==="dope")return [{label:"tip sheets",q:`${T} ("tip sheet" OR "dope sheet" OR briefing OR "insider newsletter" OR "intelligence brief")`}];
+  if(source&&source.simple)return plist.map(p=>({label:p,q:`${terms[0]} ${p}`}));
+  if(!B.bundle)return plist.map(p=>({label:p,q:`${T} ${quote(p)}`}));
+  const out=[];for(let i=0;i<plist.length;i+=6){const chunk=plist.slice(i,i+6);out.push({label:`${chunk[0]} … ${chunk[chunk.length-1]}`,q:`${T} (${chunk.map(quote).join(" OR ")})`});}
+  return out;
+}
+function crFor(L){return L.cc.filter(c=>POWERS.has(c)).map(c=>"country"+c).join("|")||[...POWERS].map(c=>"country"+c).join("|");}
+function glFor(B,L){if(B.region==="us")return "US";if(B.region==="powers"){const c=L.cc.find(x=>POWERS.has(x));if(c)return c;}return L.gl;}
+function googleUrl(q,L,B){let u=`https://www.google.com/search?q=${ENC(q)}&hl=${L.hl}`;if(B.langMode==="en")u+="&lr=lang_en";if(B.region==="powers")u+=`&cr=${ENC(crFor(L))}`;if(B.region==="us")u+="&cr=countryUS";return u;}
+function bingUrl(q,L,B){return `https://www.bing.com/search?q=${ENC(q)}&setlang=${L.hl}&cc=${glFor(B,L)}`;}
+/* Bing ignores "(site:a OR site:b)" groups and returns unrelated pages, so Bing gets one site per search.
+   Google handles the OR group, so the Google launchpad keeps one bundled link. */
+const usesBing=(B,forAuto)=>forAuto||B.siteEngine==="bing";
+function urlFor(source,q,code,B,forAuto,site){
+  const L=LANG[code];
+  if(source.sites){
+    if(site)return usesBing(B,forAuto)?bingUrl(`site:${site} ${q}`,L,B):googleUrl(`site:${site} ${q}`,L,B);
+    const sq=`${q} (${source.sites.map(s=>"site:"+s).join(" OR ")})`;return usesBing(B,forAuto)?bingUrl(`site:${source.sites[0]} ${q}`,L,B):googleUrl(sq,L,B);}
+  const t=forAuto?source.tpl:(source.manual||source.tpl);
+  if(t==="google")return googleUrl(q,L,B);
+  if(t==="bing")return bingUrl(q,L,B);
+  if(t==="mod"||t==="topicforum"||t==="odds"||t==="dope")return forAuto||B.siteEngine==="bing"?bingUrl(q,L,B):googleUrl(q,L,B);
+  if(t==="gnews"){const gl=glFor(B,L);return `https://news.google.com/search?q=${ENC(q)}&hl=${L.hl}&gl=${gl}&ceid=${gl}:${L.hl.split("-")[0]}`;}
+  if(t==="gdelt"){let gq=q;if(code!=="en")gq+=` sourcelang:${L.gdelt}`;if(B.region==="us")gq+=" sourcecountry:US";return `https://api.gdeltproject.org/api/v2/doc/doc?query=${ENC(gq)}&mode=artlist&format=html&maxrecords=75&sort=hybridrel`;}
+  if(t==="congress")return `https://www.congress.gov/search?q=${ENC(JSON.stringify({source:"all",search:q}))}`;
+  if(t==="govinfo")return `https://www.govinfo.gov/app/search/${ENC(JSON.stringify({query:q,offset:0}))}`;
+  return t.replace("{q}",ENC(q)).replace("{qpath}",ENC(q)).replace("{hl}",L.hl).replace("{hl2}",L.hl.split("-")[0].toUpperCase()).replace("{gl}",glFor(B,L));
+}
+/* languages a source accepts for this brief */
+function srcLangs(source,B){
+  if(B.region==="us"&&isNonUS(source))return [];
+  const act=activeLangs(B).filter(c=>langReady(B,c));
+  if(source.tpl==="gdelt")return activeLangs(B); // GDELT searches translations itself
+  if(source.langs==="*")return act;
+  return act.filter(c=>source.langs.includes(c));
+}
+function planCount(B){
+  if(!B.topic.trim())return 0;let n=0;
+  for(const s of SOURCES){if(!B.groups.includes(s.g))continue;for(const c of srcLangs(s,B)){n+=linksFor(B,s,c,false).length;}}
+  return n;
+}
+function queriesForSource(B,s,code){return s.tpl==="gdelt"?queriesFor(B,"en",s):queriesFor(B,code,s);}
+/* every link for one source and language: [{label,q,url,qi,si}] — site lists expand to one link per site on Bing */
+function linksFor(B,s,code,forAuto){
+  const qs=queriesForSource(B,s,code);const out=[];
+  qs.forEach((q,qi)=>{
+    if(s.sites&&usesBing(B,forAuto))s.sites.forEach((site,si)=>out.push({label:`${q.label} · ${site}`,q:q.q,site,url:urlFor(s,q.q,code,B,forAuto,site),qi,si}));
+    else out.push({label:q.label,q:q.q,site:"",url:urlFor(s,q.q,code,B,forAuto),qi,si:0});
+  });
+  return out;
+}
+/* ---------- search API (Foresight Search connector, or the desktop app's built-in engines) ---------- */
+const SEARCH_SERVER="Foresight Search";
+const API_ENGINE={openalex:"openalex",scholar:"openalex",semschol:"openalex",core:"openalex",oatd:"openalex",arxiv:"arxiv",fedreg:"federal_register",regsgov:"federal_register",hn:"hacker_news",github:"github",gnews:"news",bingnews:"news",gdelt:"gdelt"};
+function tplHost(t){try{return new URL(String(t).replace(/\{[^}]+\}/g,"x")).hostname.replace(/^www\./,"");}catch{return "";}}
+// unknown status (e.g. the hosted connector) counts as ready
+const engineReady=e=>!S.searchStatus||S.searchStatus.some(x=>x.engine===e&&x.ready);
+function apiFor(B,s,q,site,code){
+  const L=LANG[code];const country=B.region==="us"?"US":B.region==="powers"?glFor(B,L):"";
+  const base={lang:code,country};
+  if(s.tpl==="gdelt"){let gq=q;if(code!=="en")gq+=` sourcelang:${L.gdelt}`;if(B.region==="us")gq+=" sourcecountry:US";return {engine:"gdelt",query:gq};}
+  if(API_ENGINE[s.id]==="news"&&!engineReady("news"))return {engine:"gdelt",query:q+(B.region==="us"?" sourcecountry:US":"")};
+  if(API_ENGINE[s.id])return {...base,engine:API_ENGINE[s.id],query:q};
+  if(site)return {...base,engine:"web",query:`site:${site} ${q}`};
+  if(["google","bing","mod","topicforum","odds","dope"].includes(s.tpl))return {...base,engine:"web",query:q};
+  const h=tplHost(s.manual||s.tpl);return {...base,engine:"web",query:h?`site:${h} ${q}`:q};
+}
+/* auto-scan task list, spread round-robin across (group, language) buckets */
+function buildTasks(B,budget,useApi){
+  const buckets=new Map();
+  for(const s of SOURCES){
+    if(!B.groups.includes(s.g))continue;
+    // the search API can reach sign-in platforms' public pages through site: searches; the browser can't
+    if(useApi?s.id==="ddg":(s.login||s.noauto))continue;
+    for(const code of srcLangs(s,B)){
+      const take=linksFor(B,s,code,true).filter(l=>!s.simple||l.qi<3);
+      take.forEach(l=>{const api=useApi?apiFor(B,s,l.q,l.site,code):null;if(api&&!engineReady(api.engine))return; // e.g. no web search key: skip rather than waste the budget
+        const key=s.g+"|"+code;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push({sid:s.id,code,q:l.q,label:l.label,bi:l.qi,si:l.si,url:l.url,api});});
+    }
+  }
+  // first query across every source and site first, then the next query
+  for(const arr of buckets.values())arr.sort((a,b)=>a.bi-b.bi||a.si-b.si||hash01(a.sid)-hash01(b.sid));
+  // order buckets: English first per group, then interleave
+  const keys=[...buckets.keys()].sort((a,b)=>{const [ga,la]=a.split("|"),[gb,lb]=b.split("|");const ra=la==="en"?0:1,rb=lb==="en"?0:1;return ra-rb||hash01(a)-hash01(b);});
+  const out=[];let added=true;
+  while(out.length<budget&&added){added=false;for(const k of keys){const arr=buckets.get(k);if(arr.length){out.push(arr.shift());added=true;if(out.length>=budget)break;}}}
+  return out;
+}
+
+/* ================= brief persistence ================= */
+let saveTimer=null,saving=false,pendingSave=false,lastEdit=0;
+function saveBrief(){
+  lastEdit=Date.now();clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{
+    if(!S.db||!S.canWrite)return;if(saving){pendingSave=true;return;}
+    saving=true;try{await S.db.doc("briefs/current").set(JSON.parse(JSON.stringify(S.brief)));}catch(e){toast(writeErr(e));}
+    saving=false;if(pendingSave){pendingSave=false;saveBrief();}
+  },700);
+}
+function writeErr(e){const c=e&&e.code;if(c==="invalid_argument")return "You don't have permission to change this console. Ask the owner for Contributor access.";if(c==="quota_exceeded")return "The store is full. Dismiss or delete old hits, then try again.";if(c==="resource_exhausted")return "Too many changes at once. Wait a moment and try again.";return "Couldn't save just now. Check your connection.";}
+
+/* ================= render: shell ================= */
+function render(){
+  const B=S.brief;
+  $("sQueries").textContent=planCount(B).toLocaleString();
+  const inbox=S.hits.filter(h=>h.status==="inbox").length,kept=S.hits.filter(h=>h.status==="kept").length;
+  $("sInbox").textContent=inbox;$("sKept").textContent=kept;$("bInbox").textContent=inbox;$("bKept").textContent=kept;
+  document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.tab===S.tab?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  for(const t of TABS)$("t-"+t).hidden=S.tab!==t;
+  let g="";
+  if(S.dbState==="slow")g=`<div class="note" style="margin-bottom:14px">The shared store isn't answering yet. Your brief and hits will appear when it connects.</div>`;
+  else if(S.dbState==="none")g=`<div class="note" style="margin-bottom:14px">The shared store isn't available in this view, so nothing you change here is saved. Open the artifact on claude.ai while signed in.</div>`;
+  else if(S.dbState==="error")g=`<div class="note warn" style="margin-bottom:14px">The connection to the shared store was lost. Reload the page to reconnect.</div>`;
+  $("globalNote").innerHTML=g;
+  ({brief:renderBrief,sources:renderSources,run:renderRun,inbox:renderInbox,library:renderLibrary,silence:renderSilence})[S.tab]();
+}
+
+/* ================= tab 1: brief ================= */
+function renderBrief(){
+  const B=S.brief,el=$("t-brief");
+  if(el.dataset.built&&el.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName)){updateBriefLive();return;}
+  el.dataset.built="1";
+  const plist=phraseList(B);
+  const tog=(name,val,on,label,x)=>`<label class="tog ${on?"on":""}"><input type="checkbox" data-${name}="${esc(val)}" ${on?"checked":""}>${esc(label)}${x?`<button type="button" class="x" data-delcustom="${esc(val)}" aria-label="Remove">×</button>`:""}</label>`;
+  el.innerHTML=`
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel stack">
+        <div><h2 class="sec">Framing inputs</h2><p class="lead">Carry over the domain from Step 1. The search term is combined with every futurist phrase below, in every language you choose.</p></div>
+        <label class="field"><span>Search term (domain or topic)</span><input id="b_topic" value="${esc(B.topic)}" placeholder="e.g. lab-grown meat, future of work, water security" maxlength="120"></label>
+        <label class="field"><span>Synonyms (optional, comma separated)</span><input id="b_syn" value="${esc(B.synonyms.join(", "))}" placeholder="e.g. cultivated meat, cell-based meat"><small>Searched alongside the main term with OR.</small></label>
+        <label class="field"><span>Focal question (optional)</span><input id="b_q" value="${esc(B.question)}" placeholder="e.g. How will people get protein in 2040?"><small>Helps Claude judge which results are real signals.</small></label>
+        <div class="row" style="gap:16px">
+          <label class="field" style="flex:1 1 140px"><span>Horizon year</span><input id="b_year" type="number" min="2026" max="2200" value="${+B.horizonYear||2040}"></label>
+          <label class="field" style="flex:2 1 200px"><span>“the next __ years” values</span><input id="b_next" value="${esc(B.nextYears.join(", "))}" placeholder="10, 20, 50"></label>
+        </div>
+      </div>
+      <div class="panel stack">
+        <div><h2 class="sec">Futurist phrases <span class="mono" style="color:var(--muted)">(automatic)</span></h2><p class="lead">Each is added as <span class="mono">search term + phrase</span>. In other languages Claude uses the natural native equivalent, not a word-for-word translation.</p></div>
+        <div class="chips" id="phraseChips">${PHRASES.map(p=>tog("phrase",p,B.phrases.includes(p),p)).join("")}</div>
+        <div><span class="lbl-up">Extended foresight vocabulary (optional)</span><div class="chips" style="margin-top:6px">${EXTRA_PHRASES.map(p=>tog("extra",p,B.extra.includes(p),p)).join("")}</div></div>
+        <div><span class="lbl-up">Your own phrases</span><div class="chips" style="margin-top:6px">${B.custom.map(p=>tog("customon",p,true,p,true)).join("")||`<span class="mono" style="color:var(--muted)">None yet</span>`}</div>
+          <div class="row" style="margin-top:8px"><input class="txt" id="b_custom" placeholder="Add a phrase, e.g. post-scarcity" style="flex:1;min-width:0"><button class="btn sm" id="addCustom" type="button">Add</button></div></div>
+        <div class="row"><button class="btn sm" type="button" data-allph="1">All phrases on</button><button class="btn sm" type="button" data-allph="0">All off</button><span class="mono" id="phCount" style="color:var(--muted)">${plist.length} phrases after expansion</span></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel stack">
+        <div><h2 class="sec">Languages &amp; region</h2><p class="lead">The default is every language listed. The search term and phrases are translated into each one.</p></div>
+        <div class="radios">
+          <label class="radio ${B.langMode==="all"?"on":""}"><input type="radio" name="b_lang" value="all" ${B.langMode==="all"?"checked":""}><span><b>All languages</b><small>Native-language queries in every selected language.</small></span></label>
+          <label class="radio ${B.langMode==="en"?"on":""}"><input type="radio" name="b_lang" value="en" ${B.langMode==="en"?"checked":""}><span><b>English only</b><small>English queries, English results.</small></span></label>
+        </div>
+        <div class="radios">
+          <label class="radio ${B.region==="world"?"on":""}"><input type="radio" name="b_region" value="world" ${B.region==="world"?"checked":""}><span><b>Worldwide</b><small>No country restriction.</small></span></label>
+          <label class="radio ${B.region==="powers"?"on":""}"><input type="radio" name="b_region" value="powers" ${B.region==="powers"?"checked":""}><span><b>World powers list</b><small>Only sources from BRICS, NATO, African Union and Arab League countries (${POWERS.size} countries).</small></span></label>
+          <label class="radio ${B.region==="us"?"on":""}"><input type="radio" name="b_region" value="us" ${B.region==="us"?"checked":""}><span><b>US sources only</b><small>Only US-based publishers, platforms and government sources, in English or in languages with US-based media, such as Spanish.</small></span></label>
+        </div>
+        ${B.region==="us"?`<p class="note">Google, Google News, Bing and GDELT queries are restricted to the United States, and clearly non-US sources (foreign outlets, EU, UK and other national law, BRICS think tanks, non-English platforms) are left out. Platforms that can't filter by country (Reddit, YouTube and similar) are searched normally, and Claude drops results whose publisher is clearly outside the US. Pick "English only" too if you want English-language US sources only.</p>`:""}
+        ${B.region==="powers"?`<details class="more"><summary>Countries in the world powers list</summary><div class="stack" style="margin-top:8px;font-size:13px">${Object.entries(BLOCS).map(([k,v])=>`<div><b>${k}</b> <span class="mono" style="color:var(--muted)">${v}</span></div>`).join("")}<p class="note">Google, Google News and Bing queries are restricted to these countries. Platforms that can't filter by country (Reddit, YouTube and similar) are searched normally, and Claude drops results whose publisher is clearly outside the list.</p></div></details>`:""}
+        <div ${B.langMode==="en"?"hidden":""}>
+          <div class="row" style="justify-content:space-between"><span class="lbl-up">Languages (${activeLangs(B).length} active)</span><span class="row"><button class="btn sm" type="button" data-alllang="1">All</button><button class="btn sm" type="button" data-alllang="0">Only English</button></span></div>
+          <div class="chips" style="margin-top:8px" id="langChips">${LANGS.map(l=>{const on=B.languages.includes(l.code);const out=(B.region==="powers"&&!l.cc.some(x=>POWERS.has(x)))||(B.region==="us"&&!US_LANGS.has(l.code));const ready=langReady(B,l.code);
+            return `<label class="tog ${on?"on":""}" title="${esc(l.name)}${out?(B.region==="us"?" — skipped with US sources only":" — no world-powers country speaks it"):""}" style="${out?"opacity:.45":""}"><input type="checkbox" data-lang="${l.code}" ${on?"checked":""}>${esc(l.native)} <span class="mono" style="color:${ready?"var(--ok)":"var(--muted)"}">${l.code}${l.code!=="en"?(ready?" ✓":""):""}</span></label>`;}).join("")}</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary" id="translateBtn" type="button" ${S.sample&&B.topic.trim()?"":"disabled"}>Translate term &amp; phrases</button>
+            <span id="trStatus" class="mono" style="color:var(--muted)">${translateStatus()}</span>
+          </div>
+          ${!S.sample?`<p class="note" style="margin-top:8px">Translation uses Claude from inside this page, which needs the artifact open on claude.ai. Without it, only English queries run (GDELT still searches other languages).</p>`:""}
+        </div>
+      </div>
+      <div class="panel stack">
+        <div><h2 class="sec">Query style</h2></div>
+        <div class="radios">
+          <label class="radio ${B.bundle?"on":""}"><input type="radio" name="b_bundle" value="1" ${B.bundle?"checked":""}><span><b>Bundled with OR</b><small>About 6 phrases per query. Covers every phrase in a quarter of the searches. Recommended.</small></span></label>
+          <label class="radio ${!B.bundle?"on":""}"><input type="radio" name="b_bundle" value="0" ${!B.bundle?"checked":""}><span><b>One query per phrase</b><small>Most precise, but about 6 times more queries.</small></span></label>
+        </div>
+        <label class="field"><span>Engine for site-restricted searches in the launchpad</span><select id="b_engine"><option value="google" ${B.siteEngine==="google"?"selected":""}>Google</option><option value="bing" ${B.siteEngine==="bing"?"selected":""}>Bing</option></select><small>Google gets one link per query that covers all of a source's sites. Bing ignores that kind of combined site search, so with Bing each site gets its own link. Auto-scan always uses Bing, one site per search, because Google blocks automated reading.</small></label>
+        <div id="qPreview"></div>
+      </div>
+    </div>
+  </div>`;
+  updateBriefLive();
+}
+function translateStatus(){const B=S.brief;const need=activeLangs(B).filter(c=>c!=="en");const ready=need.filter(c=>langReady(B,c));return need.length?`${ready.length} of ${need.length} languages translated`:"";}
+function updateBriefLive(){
+  const B=S.brief;$("sQueries").textContent=planCount(B).toLocaleString();
+  const pv=$("qPreview");if(!pv)return;
+  if(!B.topic.trim()){pv.innerHTML=`<p class="note">Enter a search term to preview the queries.</p>`;return;}
+  const sample=queriesFor(B,"en",SRC.google);
+  const other=activeLangs(B).find(c=>c!=="en"&&langReady(B,c));
+  pv.innerHTML=`<span class="lbl-up">Preview · English (${sample.length} queries per general source)</span>${sample.slice(0,2).map(q=>`<code class="q">${esc(q.q)}</code>`).join("")}${sample.length>2?`<small class="mono" style="color:var(--muted)">+ ${sample.length-2} more</small>`:""}
+  ${other?`<span class="lbl-up" style="margin-top:6px;display:block">Preview · ${esc(LANG[other].name)}</span><code class="q">${esc((queriesFor(B,other,SRC.google)[0]||{}).q||"")}</code>`:""}
+  <p class="mono" style="color:var(--muted);margin:6px 0 0">${planCount(B).toLocaleString()} query links across ${SOURCES.filter(s=>B.groups.includes(s.g)).length} sources and ${activeLangs(B).filter(c=>langReady(B,c)).length} ready languages.</p>`;
+  const tr=$("trStatus");if(tr)tr.textContent=translateStatus();
+  const tb=$("translateBtn");if(tb)tb.disabled=!(S.sample&&B.topic.trim());
+}
+document.addEventListener("input",e=>{
+  const B=S.brief,id=e.target.id;
+  if(id==="b_topic"){B.topic=e.target.value;}
+  else if(id==="b_syn"){B.synonyms=list_(e.target.value);}
+  else if(id==="b_q"){B.question=e.target.value;}
+  else if(id==="b_year"){B.horizonYear=+e.target.value||2040;}
+  else if(id==="b_next"){B.nextYears=list_(e.target.value).map(n=>parseInt(n,10)).filter(n=>n>0&&n<1000).slice(0,6);}
+  else return;
+  updateBriefLive();saveBrief();
+});
+document.addEventListener("change",e=>{
+  const t=e.target,B=S.brief;if(!t.closest("#t-brief"))return;
+  if(t.dataset.phrase!==undefined){toggleIn(B.phrases,t.dataset.phrase,t.checked);}
+  else if(t.dataset.extra!==undefined){toggleIn(B.extra,t.dataset.extra,t.checked);}
+  else if(t.dataset.customon!==undefined){if(!t.checked)B.custom=B.custom.filter(x=>x!==t.dataset.customon);}
+  else if(t.dataset.lang){toggleIn(B.languages,t.dataset.lang,t.checked);}
+  else if(t.name==="b_lang"){B.langMode=t.value;}
+  else if(t.name==="b_region"){B.region=t.value;}
+  else if(t.name==="b_bundle"){B.bundle=t.value==="1";}
+  else if(t.id==="b_engine"){B.siteEngine=t.value;}
+  else return;
+  saveBrief();$("t-brief").dataset.built="";renderBrief();$("sQueries").textContent=planCount(B).toLocaleString();
+});
+function toggleIn(arr,v,on){const i=arr.indexOf(v);if(on&&i<0)arr.push(v);if(!on&&i>=0)arr.splice(i,1);}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t||!t.closest("#t-brief"))return;const B=S.brief;
+  if(t.id==="addCustom"){const v=$("b_custom").value.trim().slice(0,60);if(v&&!B.custom.includes(v)&&!PHRASES.includes(v))B.custom.push(v);}
+  else if(t.dataset.delcustom){B.custom=B.custom.filter(x=>x!==t.dataset.delcustom);}
+  else if(t.dataset.allph){B.phrases=t.dataset.allph==="1"?PHRASES.slice():[];}
+  else if(t.dataset.alllang){B.languages=t.dataset.alllang==="1"?LANGS.map(l=>l.code):["en"];}
+  else if(t.id==="translateBtn"){translateAll();return;}
+  else return;
+  e.preventDefault();saveBrief();$("t-brief").dataset.built="";renderBrief();
+});
+let translating=false;
+async function translateAll(){
+  const B=S.brief;if(translating||!S.sample||!B.topic.trim())return;
+  const key=topicKey(B);if(B.translatedFor!==key){B.translations={};B.translatedFor=key;}
+  const phrases=phraseList(B);
+  const todo=activeLangs(B).filter(c=>c!=="en"&&!(B.translations[c]&&phrases.every(p=>B.translations[c].phrases&&B.translations[c].phrases[p])));
+  if(!todo.length){toast("All active languages are already translated.");return;}
+  translating=true;const btn=$("translateBtn");if(btn)btn.disabled=true;
+  try{
+    for(let i=0;i<todo.length;i+=5){
+      const chunk=todo.slice(i,i+5);
+      const st=$("trStatus");if(st)st.textContent=`Translating ${chunk.map(c=>LANG[c].name).join(", ")}…`;
+      const prompt=`You are helping a strategic-foresight researcher build web search queries in many languages.
+Search term: "${B.topic}"${B.synonyms.length?`; synonyms: ${B.synonyms.map(s=>`"${s}"`).join(", ")}`:""}.
+For each language code in ${JSON.stringify(chunk)} (${chunk.map(c=>LANG[c].name).join(", ")}), give:
+- "term": 1 to 3 search terms a native speaker would actually type for this topic (natural local wording, not word-for-word).
+- "phrases": for EVERY English futurist phrase below, the natural native search phrase with the same meaning (e.g. the local way to say "of the future" or "scenario"). Keep year numbers as digits. Use the same English phrases as keys.
+English futurist phrases: ${JSON.stringify(phrases)}
+Reply with only JSON in this shape: {"<code>":{"term":["..."],"phrases":{"of the future":"...", "...":"..."}}}`;
+      const r=await S.sample.json(prompt,{modelTier:"default",cache:{gcTime:86400000}});
+      if(r&&typeof r==="object")for(const c of chunk){const v=r[c];if(v&&Array.isArray(v.term)&&v.phrases&&typeof v.phrases==="object"){B.translations[c]={term:v.term.map(String).slice(0,3),phrases:Object.fromEntries(Object.entries(v.phrases).map(([k,x])=>[k,String(x).slice(0,80)]))};}}
+      saveBrief();updateBriefLive();
+    }
+    toast("Translations ready.");
+  }catch(e){
+    const c=e&&e.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){S.sample=null;toast("Claude isn't available in this view, so only English queries will run.");}
+    else toast(c==="rate_limited"?"Claude is busy for you right now. Try again in a minute; finished languages are kept.":c==="invalid_json"?"Some translations came back unreadable. Run Translate again to fill the gaps.":"Translation stopped. Run it again to fill the gaps.");
+  }finally{translating=false;$("t-brief").dataset.built="";if(S.tab==="brief")renderBrief();}
+}
+
+/* ================= tab 2: sources & launchpad ================= */
+function renderSources(){
+  const B=S.brief,el=$("t-sources");
+  const openState=new Set([...el.querySelectorAll("details.grp[open]")].map(d=>d.dataset.g));
+  if(!B.topic.trim()){el.innerHTML=`<div class="empty"><h3>Start with a search term</h3><p>Enter a topic on the Scan brief tab. Every source below then gets ready-made futures queries you can open with one click.</p><p><a class="btn primary" href="#brief">Go to Scan brief</a></p></div>`;return;}
+  const act=activeLangs(B);
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2 class="sec">${SOURCES.length} sources in ${GROUPS.length} groups</h2><p class="lead" style="margin:0">Tick the groups to include. Every link opens the real search in a new tab. Sources marked <span class="flag login">sign-in</span> need you to be logged in, so auto-scan skips them; open them yourself here.</p></div>
+    <div class="row"><button class="btn sm" data-allg="1" type="button">Include all groups</button><button class="btn sm" data-allg="0" type="button">Exclude all</button></div></div>
+  <div class="groups">${GROUPS.map(([gid,gn,gd])=>{
+    const srcs=SOURCES.filter(s=>s.g===gid);const on=B.groups.includes(gid);
+    const n=srcs.reduce((a,s)=>a+srcLangs(s,B).reduce((b,c)=>b+linksFor(B,s,c,false).length,0),0);
+    return `<details class="grp" data-g="${gid}" ${openState.has(gid)?"open":""}><summary><label class="tog ${on?"on":""}" onclick="event.stopPropagation()"><input type="checkbox" data-grp="${gid}" ${on?"checked":""}>Include</label><h3>${esc(gn)}</h3><span class="cnt">${srcs.length} sources · ${on?n.toLocaleString()+" links":"excluded"}</span></summary>
+      <div class="srcs"><p class="lead" style="padding:10px 16px 0;margin:0">${esc(gd)}</p>${srcs.map(s=>srcRow(s,B,act)).join("")}</div></details>`;}).join("")}</div>`;
+}
+function srcRow(s,B,act){
+  const langs=srcLangs(s,B);
+  const flags=`${s.login?`<span class="flag login">sign-in</span>`:""}${s.noauto?`<span class="flag">manual</span>`:""}${s.langs!=="*"?`<span class="flag">${s.langs.join(" ")}</span>`:""}`;
+  const note=s.note||(s.sites?s.sites.slice(0,4).join(", ")+(s.sites.length>4?"…":""):"");
+  if(!langs.length)return `<div class="src"><div class="nm">${esc(s.n)}${flags}<small>${esc(note)}</small></div><div class="qlinks"><span class="mono" style="color:var(--muted)">${B.region==="us"&&isNonUS(s)?"Not a US source (skipped with US sources only)":s.langs!=="*"?"Needs "+s.langs.map(c=>LANG[c]?LANG[c].name:c).join(" / ")+(act.some(c=>s.langs.includes(c))?" translation (use Translate on the brief)":" (not in your language selection)"):"No ready languages"}</span></div></div>`;
+  const cur=S.srcLang[s.id]&&langs.includes(S.srcLang[s.id])?S.srcLang[s.id]:langs[0];
+  const qs=linksFor(B,s,cur,false);
+  return `<div class="src"><div class="nm">${esc(s.n)}${flags}<small>${esc(note)}</small></div><div class="qlinks">${langs.length>1?`<select data-srclang="${s.id}" aria-label="Language for ${esc(s.n)}">${langs.map(c=>`<option value="${c}" ${c===cur?"selected":""}>${esc(LANG[c].native)}</option>`).join("")}</select>`:`<span class="lang">${cur}</span>`}
+    ${qs.map(q=>`<a href="${esc(q.url)}" target="_blank" rel="noopener" title="${esc(q.q)}">${esc(q.label)} ↗</a>`).join("")}
+    <button class="btn ghost sm" type="button" data-copy="${s.id}" data-lang="${cur}">Copy links</button></div></div>`;
+}
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest("#t-sources"))return;
+  if(t.dataset.grp){toggleIn(S.brief.groups,t.dataset.grp,t.checked);saveBrief();renderSources();$("sQueries").textContent=planCount(S.brief).toLocaleString();}
+  else if(t.dataset.srclang){S.srcLang[t.dataset.srclang]=t.value;renderSources();}});
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!t.closest("#t-sources"))return;
+  if(t.dataset.allg){S.brief.groups=t.dataset.allg==="1"?GROUPS.map(g=>g[0]):[];saveBrief();renderSources();}
+  else if(t.dataset.copy){const s=SRC[t.dataset.copy];const urls=linksFor(S.brief,s,t.dataset.lang,false).map(l=>l.url).join("\n");
+    try{await navigator.clipboard.writeText(urls);toast("Links copied");}catch{toast("Copy isn't allowed here. Open the links one by one.");}}});
+
+/* ================= tab 3: auto-scan ================= */
+function renderRun(){
+  const B=S.brief,R=S.run,el=$("t-run");
+  const can=!!S.mcp&&!!S.sample&&!!S.db&&S.canWrite;
+  const budgetSel=el.querySelector("#budget");const budget=budgetSel?+budgetSel.value:40;
+  const pct=R.total?Math.round(R.done/R.total*100):0;
+  const last=S.scans[0];
+  el.innerHTML=`<div class="grid2">
+    <div class="panel stack">
+      <div><h2 class="sec">Auto-scan</h2><p class="lead">The console runs your queries through the Foresight Search service (official search APIs, no bot checks), then asks ${esc(S.aiName||"Claude")} to pull out genuine signals of change. New hits land in the Inbox.${S.desktop?"":" Without the service it falls back to the Claude app's built-in browser."}</p></div>
+      ${S.searchStatus?`<div class="note">Search service connected. ${S.searchStatus.map(e=>`<span class="mono" style="color:${e.ready?"var(--ok)":"var(--muted)"}">${esc(e.engine)}${e.ready?" ✓":" (needs key)"}</span>`).join(" ")}${S.searchStatus.some(e=>e.engine==="web"&&!e.ready)?`<br>Without a web search key, auto-scan covers only the scholarly, news-archive, government, Hacker News and GitHub engines.${S.desktop?` Add a Brave key in Settings for full coverage.`:""}`:""}</div>`:""}
+      ${!B.topic.trim()?`<p class="note warn">Enter a search term on the Scan brief tab first.</p>`:""}
+      ${!S.mcp?`<p class="note warn">Auto-scan needs this page open in the Claude desktop app, by the artifact's owner, so it can use the app's built-in browser. Everywhere else, use the Sources &amp; launchpad tab to open every query yourself.</p>`:""}
+      ${S.mcp&&!S.sample?(S.desktop?`<p class="note warn">Add an AI provider key (OpenAI, Gemini, Claude or another) so results can be read. <button class="btn sm" type="button" id="openSettings">Open Settings</button></p>`:`<p class="note warn">Claude isn't available in this view, so results can't be read. Use the launchpad instead.</p>`):""}
+      ${S.desktop&&S.sample?`<p class="mono" style="color:var(--muted);margin:0">Using ${esc(S.aiName)} with your own keys. <button class="btn sm ghost" type="button" id="openSettings">Settings</button></p>`:""}
+      <label class="field"><span>Pages to read this run</span><select id="budget" ${R.active?"disabled":""}>${[[15,"Quick · 15 pages"],[40,"Standard · 40 pages"],[100,"Deep · 100 pages"],[250,"Sweep · 250 pages"],[600,"Exhaustive · 600 pages"]].map(([v,l])=>`<option value="${v}" ${v===budget?"selected":""}>${l}</option>`).join("")}</select>
+        <small>Pages are spread round-robin across source groups and languages, English first. Each page uses a small amount of your ${S.desktop?"AI provider credit":"Claude usage"} and takes about 10–20 seconds. Keep this page open while it runs.</small></label>
+      ${S.mcp&&!S.searchStatus&&!S.desktop?`<p class="note">When the scan opens its first page, the Claude app asks you to confirm that this page may use its built-in browser. Choose <b>Allow</b>. If the app offers to remember the choice, accepting it stops the question repeating for every page. Closing the prompt without answering counts as declining and stops the scan.</p>`:""}
+      ${R.declined?`<p class="note warn">The Claude app's browser confirmation was declined or closed${R.declinedAt>1?` on page ${R.declinedAt}`:""}, so the scan stopped. Hits found so far are saved. Click <b>Start auto-scan</b> again and choose <b>Allow</b> when the app asks.</p>`:""}
+      <div class="row">${R.active?`<button class="btn danger" id="stopRun" type="button">Stop scan</button>`:`<button class="btn primary" id="startRun" type="button" ${can&&B.topic.trim()?"":"disabled"}>Start auto-scan</button>`}
+        <span class="mono" style="color:var(--muted)">${R.msg?esc(R.msg):""}</span></div>
+      ${R.total?`<div class="progress" aria-label="Scan progress"><i style="width:${pct}%"></i></div>
+      <div class="row mono" style="gap:18px"><span>${R.done}/${R.total} pages</span><span class="st-ok">${R.found} new hits</span><span class="st-blocked">${R.blocked} blocked</span><span class="st-err">${R.errors} errors</span></div>`:""}
+    </div>
+    <div class="panel stack">
+      <div><h2 class="sec">How blocked sites are handled</h2></div>
+      <p class="lead" style="margin:0">Some sites show a CAPTCHA, a bot check or a sign-in wall to automated browsers. The scanner never tries to get past these. It logs the page as blocked, skips the rest of that site's queries for this run, and leaves the link in the log so you can open it yourself.</p>
+      <p class="lead" style="margin:0">Social platforms that require sign-in (X, Facebook, LinkedIn posts, Threads, TikTok, Quora, Weibo and others) are left out of auto-scan entirely. Their public pages are still covered through site-restricted Bing searches.</p>
+      ${last?`<div class="note">Last scan: <b>${esc(last.topic||"")}</b>, ${new Date(last.startedAt).toLocaleString()} · ${last.done||0} pages · ${last.found||0} new hits${last.finishedAt?"":" · interrupted"}</div>`:""}
+    </div>
+  </div>
+  ${R.log.length?`<h2 class="sec" style="margin-top:22px">Scan log</h2><div class="tbl-wrap" style="max-height:480px;margin-top:8px"><table><thead><tr><th>#</th><th>Source</th><th>Lang</th><th>Query</th><th>Status</th><th>Hits</th></tr></thead><tbody>${R.log.slice().reverse().map(l=>`<tr><td class="num">${l.n}</td><td>${esc(SRC[l.sid].n)}</td><td><span class="lang">${l.code}</span></td><td><a href="${esc(l.url)}" target="_blank" rel="noopener" class="mono">${esc(l.q.length>90?l.q.slice(0,90)+"…":l.q)}</a></td><td class="st-${l.st}">${esc(l.msg)}</td><td class="num">${l.hits??""}</td></tr>`).join("")}</tbody></table></div>`:""}`;
+  const sr=$("startRun");if(sr)sr.onclick=()=>startScan(+$("budget").value);
+  const sp=$("stopRun");if(sp)sp.onclick=()=>{S.run.stop=true;S.run.msg="Stopping after this page…";renderRun();};
+  const os=$("openSettings");if(os&&window.claude&&window.claude.openSettings)os.onclick=()=>window.claude.openSettings();
+}
+const ENGINE_HOSTS=/(^|\.)(bing\.com|google\.[a-z.]+|gstatic\.com|microsoft\.com|msn\.com|live\.com|yandex\.[a-z]+|baidu\.com|naver\.com|yahoo\.co\.jp|brave\.com|duckduckgo\.com|gdeltproject\.org|youtube\.com\/redirect)$/i;
+function decodeHref(h,base){
+  try{const u=new URL(h,base);
+    if(/bing\.com$/.test(u.hostname)&&u.pathname==="/ck/a"){const p=u.searchParams.get("u");if(p&&p.startsWith("a1")){let b=p.slice(2).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";return decodeURIComponent(escape(atob(b)));}}
+    if(/google\./.test(u.hostname)&&u.pathname==="/url"){return u.searchParams.get("q")||u.searchParams.get("url")||u.href;}
+    return u.href;}catch{return "";}
+}
+function parseLinks(tree,base){
+  const out=[],seen=new Set();const re=/link "((?:[^"\\]|\\.)*)"[^\n]*?href="([^"]+)"/g;let m;
+  const baseHost=host(base);
+  while((m=re.exec(tree))&&out.length<70){
+    const text=m[1].replace(/\\"/g,'"').trim();const url=safeUrl(decodeHref(m[2],base));if(!url||text.length<12)continue;
+    const h=host(url);if(ENGINE_HOSTS.test(h))continue;
+    if(h===baseHost&&/(login|signup|privacy|terms|help|about|settings|account)/i.test(url))continue;
+    const key=url.split("#")[0];if(seen.has(key))continue;seen.add(key);out.push({text:text.slice(0,160),url});
+  }
+  return out;
+}
+function textOf(r){if(!r)return "";const p=r.payload;if(typeof p==="string")return p;if(Array.isArray(r.content)){const t=r.content.filter(c=>c&&c.type==="text").map(c=>c.text).join("\n");if(t)return t;}return p?JSON.stringify(p):"";}
+const BLOCK_RE=/unusual traffic|are you a robot|not a robot|captcha|verify (that )?you are (a )?human|confirm this search was made by a human|bots use|press (and|&) hold|access denied|checking your browser|just a moment\.\.\.|enable javascript and cookies|log ?in to continue|sign ?in to continue|log in or sign up|you must be logged in|please log in/i;
+async function startScan(budget){
+  const B=S.brief,R=S.run;if(R.active)return;
+  R.msg="Checking the search service…";renderRun();
+  const useApi=await searchReady();
+  const tasks=buildTasks(B,budget,useApi);if(!tasks.length){R.msg="";renderRun();toast("No tasks to run. Include more source groups or translate languages.");return;}
+  Object.assign(R,{active:true,stop:false,declined:false,declinedAt:0,log:[],done:0,total:tasks.length,found:0,blocked:0,errors:0,msg:"Starting…"});
+  const scanId="s"+Date.now().toString(36);const startedAt=new Date().toISOString();
+  try{await S.db.collection("scans").doc(scanId).set({topic:B.topic,startedAt,planned:tasks.length,done:0,found:0,blocked:0,langMode:B.langMode,region:B.region});}catch(e){toast(writeErr(e));R.active=false;renderRun();return;}
+  renderRun();
+  const blockedHosts=new Map();let consecErr=0;const known=new Set(S.hits.map(h=>h.id));
+  for(let i=0;i<tasks.length;i++){
+    if(R.stop)break;
+    const t=tasks[i],s=SRC[t.sid],L=LANG[t.code];const urlHost=host(t.url);
+    const entry={n:i+1,sid:t.sid,code:t.code,q:t.q,url:t.url,st:"run",msg:"Reading…"};R.log.push(entry);R.msg=`Page ${i+1} of ${tasks.length}: ${s.n}`;if(S.tab==="run")renderRun();
+    if((blockedHosts.get(urlHost)||0)>=2){entry.st="blocked";entry.msg="Skipped: site blocked earlier";R.blocked++;R.done++;continue;}
+    try{
+      let cands,text,apiNote="";
+      if(useApi){
+        const r=await S.mcp.callTool(SEARCH_SERVER,"search",{...t.api,count:20},{cache:false});
+        const p=r&&r.payload||{};const res=Array.isArray(p.results)?p.results:[];apiNote=p.note||"";consecErr=0;
+        cands=res.filter(x=>safeUrl(x.url)).slice(0,25).map(x=>({text:`${x.title||""}${x.snippet?" — "+x.snippet:""}${x.source||x.date?` (${[x.source,x.date].filter(Boolean).join(", ")})`:""}`.slice(0,600),url:safeUrl(x.url)}));
+        if(!cands.length){entry.st="blocked";entry.msg=apiNote?"No results: "+apiNote.slice(0,120):"No results";R.done++;continue;}
+        text=cands.map((c,k)=>`[${k+1}] ${c.text}`).join("\n");
+      }else{
+      await S.mcp.callTool("host:claude_browser","navigate",{url:t.url});
+      await sleep(/youtube|reddit|bsky|github|producthunt|kickstarter|indiegogo|tiktok|twitch|rumble|vimeo|play\.google|steam|imdb|letterboxd|listennotes|ted\.com|bilibili|congress|govinfo|regulations|patents\.google|espacenet|lens\.org|semanticscholar|hn\.algolia/.test(t.url)?2500:900);
+      const [treeR,textR]=await Promise.all([
+        S.mcp.callTool("host:claude_browser","read_page",{filter:"interactive",max_chars:30000}).catch(()=>null),
+        S.mcp.callTool("host:claude_browser","get_page_text",{max_chars:14000})]);
+      const tree=textOf(treeR);text=textOf(textR);consecErr=0;
+      if(BLOCK_RE.test(text.slice(0,3000))||text.replace(/\s+/g," ").length<220){
+        blockedHosts.set(urlHost,(blockedHosts.get(urlHost)||0)+1);entry.st="blocked";entry.msg="Blocked or sign-in wall: open the link yourself";R.blocked++;R.done++;continue;}
+      cands=parseLinks(tree,t.url);
+      }
+      const items=await extract(B,s,L,t,cands,text,useApi);
+      let n=0;
+      for(const it of items){
+        let url="";const idx=parseInt(it.i,10);
+        if(idx>=1&&idx<=cands.length)url=cands[idx-1].url;else if(it.url&&text.includes(String(it.url)))url=safeUrl(it.url);
+        if(!url)continue;
+        if(B.region==="powers"&&it.country&&/^[A-Z]{2}$/i.test(it.country)&&!POWERS.has(String(it.country).toUpperCase()))continue;
+        if(B.region==="us"&&it.country&&/^[A-Z]{2}$/i.test(it.country)&&String(it.country).toUpperCase()!=="US")continue;
+        const id="h"+fnv(url.split("#")[0].replace(/\/$/,""));if(known.has(id))continue;known.add(id);
+        const doc={url,title:String(it.title||"").slice(0,300),title_en:String(it.title_en||it.title||"").slice(0,300),summary:String(it.summary_en||"").slice(0,900),
+          lang:String(it.lang||t.code).slice(0,5).toLowerCase(),country:String(it.country||"").slice(0,2).toUpperCase(),
+          kind:KINDS.some(k=>k[0]===it.kind)?it.kind:"scan",steeple:(Array.isArray(it.steeple)?it.steeple:[]).map(String).filter(c=>STEEPLE.some(x=>x[0]===c)).slice(0,3),
+          horizon:["H1","H2","H3"].includes(it.horizon)?it.horizon:"H2",force:["push","pull","weight"].includes(it.force)?it.force:"push",
+          novelty:Math.min(5,Math.max(1,Math.round(+it.novelty||3))),relevance:Math.min(5,Math.max(1,Math.round(+it.relevance||3))),
+          drivers:(Array.isArray(it.drivers)?it.drivers:[]).map(String).filter(d=>(B.drivers||[]).some(x=>x.id===d)).slice(0,4),
+          sourceId:s.id,sourceName:s.n,group:s.g,query:t.api?t.api.query:t.q,queryLang:t.code,scanId,topic:B.topic,status:"inbox",foundAt:new Date().toISOString(),scout:S.me||null};
+        try{await S.db.collection("hits").doc(id).set(doc);n++;}catch(e){if(e&&e.code==="quota_exceeded"){R.stop=true;R.msg="The store is full. Dismiss or delete old hits to scan more.";break;}}
+      }
+      entry.st="ok";entry.msg=(items.length?`Read · ${n} new`:"Read · no signals")+(apiNote?` · ${apiNote.slice(0,80)}`:"");entry.hits=n;R.found+=n;R.done++;
+    }catch(e){
+      const c=e&&e.code;R.done++;
+      if(useApi&&c==="tool_error"){entry.st="err";entry.msg=String(e.message||"Search failed").slice(0,140);R.errors++;if(++consecErr>=6){R.msg="Stopped after repeated search errors.";break;}continue;}
+      if(useApi&&(c==="server_not_connected"||c==="server_not_found"||c==="needs_reauth")){entry.st="err";entry.msg="Search service not reachable";R.msg="The Foresight Search connector stopped answering. Check it in your connector settings.";break;}
+      if(c==="server_not_connected"){entry.st="err";entry.msg="Built-in browser not reachable";R.msg="Auto-scan needs the Claude desktop app with its built-in browser.";break;}
+      if(c==="not_in_manifest"||c==="approval_required"||c==="blocked_by_policy"){entry.st="err";entry.msg="Browser access not allowed";R.msg="Browser access was not allowed for this page. Allow it in the artifact's Permissions menu to scan.";break;}
+      if(c==="cancelled"){entry.st="err";entry.msg="Browser confirmation declined or closed";R.declined=true;R.declinedAt=i+1;R.msg="The app's browser confirmation was declined or closed. Scan stopped.";break;}
+      if(c==="not_granted"||c==="sampling_disabled"){entry.st="err";entry.msg="Claude not allowed";R.msg="Claude isn't allowed for this page, so results can't be read.";break;}
+      if(c==="rate_limited"){entry.st="err";entry.msg="Claude usage limit";R.msg="You've hit a Claude usage limit. Try again later; hits so far are saved.";break;}
+      entry.st="err";entry.msg=c==="invalid_json"?"Couldn't read Claude's answer":"Error: "+(c||"unknown");R.errors++;
+      if(++consecErr>=4){R.msg="Stopped after repeated errors. Check your connection and try again.";break;}
+    }
+    if(i%5===4){try{await S.db.collection("scans").doc(scanId).update({done:R.done,found:R.found,blocked:R.blocked});}catch{}}
+  }
+  try{await S.db.collection("scans").doc(scanId).update({done:R.done,found:R.found,blocked:R.blocked,finishedAt:new Date().toISOString()});}catch{}
+  R.active=false;if(!R.msg||R.msg.startsWith("Page ")||R.msg.startsWith("Stopping"))R.msg=R.stop?`Stopped. ${R.found} new hits saved to the Inbox.`:`Done. ${R.found} new hits saved to the Inbox.`;
+  render();toast(R.msg);
+}
+/* is a search API available? (the Foresight Search connector in Claude, or the desktop app's engines) */
+async function searchReady(){
+  if(!S.mcp)return false;
+  try{const r=await S.mcp.callTool(SEARCH_SERVER,"status",{},{cache:false});const p=r&&r.payload;S.searchStatus=p&&Array.isArray(p.engines)?p.engines:[];return true;}
+  catch(e){S.searchStatus=null;return false;}
+}
+async function extract(B,s,L,t,cands,text,fromApi){
+  const drv=(B.drivers||[]);
+  const drvNote=drv.length?`\nEXPECTED DRIVERS (tag each result with the ids of any it substantively addresses):\n${drv.map(d=>`${d.id}: ${d.name}`).join("\n")}\n`:"";
+  const regionNote=B.region==="powers"?`Only keep results whose publisher is based in a BRICS, NATO, African Union or Arab League country; give its country code.`:B.region==="us"?`Only keep results whose publisher or author is based in the United States; give its country code (US).`:"";
+  const prompt=`You are a horizon-scanning analyst doing Step 2 (Scanning) of the Houston Foresight Framework.
+Scan topic: "${B.topic}"${B.synonyms.length?` (also: ${B.synonyms.join(", ")})`:""}.${B.question?` Focal question: "${B.question}".`:""} Time horizon: to ${B.horizonYear}.
+This is ${fromApi?"a list of search results":"a page of results"} from ${s.n} (${GROUP[s.g].n}), searched in ${L.name} with the query: ${t.api?t.api.query:t.q}
+Pick results that are genuine signals of change about the topic: new developments, trends, issues, plans, projections, obstacles, wild cards, and fringe, radical or speculative ideas. Weak and surprising signals matter more than obvious ones. Skip ads, navigation, login prompts, generic pages and anything unrelated to the topic. ${regionNote}
+
+CANDIDATE LINKS (refer to them by number):
+${cands.length?cands.map((c,i)=>`[${i+1}] ${c.text} — ${c.url}`).join("\n"):"(none found; use URLs that appear in the page text)"}
+
+${fromApi?"":`PAGE TEXT:
+"""${text.slice(0,11000)}"""
+`}${drvNote}
+Reply with only a JSON array (at most 8 items, may be empty). Each item:
+{"i": candidate number, or 0 if none fits, "url": only when i is 0, a URL copied exactly from the page text,
+ "title": the result's title in its original language, "title_en": English title,
+ "summary_en": 1-2 sentences in English on what the result reports, using only what the page text says,
+ "lang": ISO 639-1 language of the result, "country": ISO 3166-1 alpha-2 of the publisher if evident, else "",
+ "kind": "scan"|"trend"|"issue"|"plan"|"projection"|"obstacle"|"wildcard",
+ "steeple": 1-3 of "S","T","Ec","En","P","L","Et" (Social, Technological, Economic, Environmental, Political, Legal, Ethical), most relevant first,
+ "horizon": "H1" (0-3 yrs) | "H2" (3-10 yrs) | "H3" (10+ yrs),
+ "force": "push" | "pull" | "weight" (futures triangle),
+ "novelty": 1-5 (5 = weak, fringe or surprising signal), "relevance": 1-5${drv.length?`,
+ "drivers": ids of expected drivers this result addresses (may be empty)`:""}}`;
+  const r=await S.sample.json(prompt,{modelTier:"quick",cache:false});
+  return Array.isArray(r)?r.slice(0,8):[];
+}
+
+/* ================= tab 4: inbox ================= */
+const steepleChips=h=>`<span class="steeple">${(h.steeple||[]).map(k=>`<span class="sl" style="background:var(--c-${esc(k)})" title="${esc(lab(STEEPLE,k))}">${esc(k)}</span>`).join("")}</span>`;
+const dots=(n,cls="")=>`<span class="dots ${cls}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</span>`;
+function hitCard(h,mode){
+  const u=safeUrl(h.url);const showOrig=h.title&&h.title_en&&h.title!==h.title_en;
+  return `<article class="hit" data-id="${esc(h.id)}">
+    <div><div class="row" style="gap:6px;margin-bottom:4px"><span class="kind k-${esc(h.kind)}">${esc(lab(KINDS,h.kind))}</span><span class="lang" title="Result language">${esc(h.lang||"")}</span>${h.country?`<span class="mono" style="color:var(--muted)">${esc(h.country)}</span>`:""}</div>
+    <h3><a href="${esc(u)}" target="_blank" rel="noopener">${esc(h.title_en||h.title||u)}</a></h3>
+    ${showOrig?`<p class="orig" lang="${esc(h.lang)}">${esc(h.title)}</p>`:""}
+    <p class="sum">${esc(h.summary)}</p></div>
+    <div class="acts">${mode==="inbox"&&S.canWrite?`<button class="btn sm primary" data-keep="${esc(h.id)}" type="button">Keep</button><button class="btn sm" data-dismiss="${esc(h.id)}" type="button">Dismiss</button>`:""}${mode==="lib"?`<button class="btn sm" data-open="${esc(h.id)}" type="button">Details</button>`:""}</div>
+    <div class="meta">${steepleChips(h)}<span class="hz">${esc(h.horizon||"")}</span><span>${esc(lab(FORCES,h.force)||"")}</span><span>Novelty ${dots(h.novelty,"n")}</span><span>Relevance ${dots(h.relevance)}</span><span>${esc(h.sourceName||"")} · ${esc(host(u))}</span><span class="mono" title="${esc(h.query)}">${esc((h.query||"").length>60?h.query.slice(0,60)+"…":h.query||"")}</span></div>
+  </article>`;
+}
+function inboxFiltered(){
+  const F=S.inbox;const toks=F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let a=S.hits.filter(h=>h.status==="inbox").filter(h=>(!F.group||h.group===F.group)&&(!F.lang||h.lang===F.lang)&&(!F.steeple||(h.steeple||[]).includes(F.steeple))&&(!F.kind||h.kind===F.kind)&&(h.relevance||0)>=F.minRel)
+    .filter(h=>{if(!toks.length)return true;const s=[h.title,h.title_en,h.summary,h.sourceName,h.url].join(" ").toLowerCase();return toks.every(t=>s.includes(t));});
+  const by={novelty:(x,y)=>(y.novelty||0)-(x.novelty||0)||(y.relevance||0)-(x.relevance||0),relevance:(x,y)=>(y.relevance||0)-(x.relevance||0)||(y.novelty||0)-(x.novelty||0),newest:(x,y)=>(y.foundAt||"").localeCompare(x.foundAt||"")};
+  return a.sort(by[F.sort]);
+}
+function renderInbox(){
+  const el=$("t-inbox"),F=S.inbox;const all=S.hits.filter(h=>h.status==="inbox");const rows=inboxFiltered();
+  const langs=[...new Set(all.map(h=>h.lang).filter(Boolean))].sort();const groups=[...new Set(all.map(h=>h.group))];
+  const keepFocus=document.activeElement&&document.activeElement.id==="inq";
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 class="sec">Inbox</h2><p class="lead" style="margin:0">Raw hits from auto-scan. Keep the real signals; they move to the Signal library. Weak, surprising signals sort first.</p></div>${S.downloads&&rows.length?`<button class="btn sm" id="expInbox" type="button">Export CSV</button>`:""}</div>
+  <div class="toolbar"><input class="txt search" id="inq" type="search" placeholder="Search hits…" value="${esc(F.q)}" aria-label="Search hits">
+    <select id="inGroup" aria-label="Source group"><option value="">All source groups</option>${groups.map(g=>`<option value="${g}" ${F.group===g?"selected":""}>${esc(GROUP[g]?GROUP[g].n:g)}</option>`).join("")}</select>
+    <select id="inLang" aria-label="Language"><option value="">All languages</option>${langs.map(l=>`<option value="${esc(l)}" ${F.lang===l?"selected":""}>${esc(LANG[l]?LANG[l].name:l)}</option>`).join("")}</select>
+    <select id="inSteeple" aria-label="STEEPLE"><option value="">All STEEPLE</option>${STEEPLE.map(([k,l])=>`<option value="${k}" ${F.steeple===k?"selected":""}>${l}</option>`).join("")}</select>
+    <select id="inKind" aria-label="Type"><option value="">All types</option>${KINDS.map(([k,l])=>`<option value="${k}" ${F.kind===k?"selected":""}>${l}</option>`).join("")}</select>
+    <select id="inRel" aria-label="Minimum relevance">${[0,2,3,4,5].map(n=>`<option value="${n}" ${F.minRel===n?"selected":""}>${n?"Relevance ≥ "+n:"Any relevance"}</option>`).join("")}</select>
+    <select id="inSort" aria-label="Sort"><option value="novelty" ${F.sort==="novelty"?"selected":""}>Most novel</option><option value="relevance" ${F.sort==="relevance"?"selected":""}>Most relevant</option><option value="newest" ${F.sort==="newest"?"selected":""}>Newest</option></select></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="mono" style="color:var(--muted)">${rows.length} of ${all.length} hits</span><span id="bulkZone">${S.canWrite&&rows.length?`<button class="btn sm" id="keepAll" type="button">Keep all ${rows.length} shown</button> <button class="btn sm" id="dismissAll" type="button">Dismiss all ${rows.length} shown</button>`:""}</span></div>
+  <div class="list">${!S.loaded?`<div class="empty"><h3>Loading hits</h3><p>Connecting to the shared store…</p></div>`:!all.length?`<div class="empty"><h3>The inbox is empty</h3><p>Run an auto-scan and the signals Claude finds will appear here for you to keep or dismiss.</p><p><a class="btn primary" href="#run">Go to Auto-scan</a></p></div>`:!rows.length?`<div class="empty"><h3>No hits match these filters</h3></div>`:rows.slice(0,300).map(h=>hitCard(h,"inbox")).join("")}${rows.length>300?`<p class="mono" style="color:var(--muted)">Showing the first 300. Narrow the filters to see the rest.</p>`:""}</div>`;
+  if(keepFocus){const i=$("inq");i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+}
+let inqT;document.addEventListener("input",e=>{if(e.target.id==="inq"){clearTimeout(inqT);inqT=setTimeout(()=>{S.inbox.q=e.target.value.trim();renderInbox();},200);}});
+document.addEventListener("change",e=>{const m={inGroup:"group",inLang:"lang",inSteeple:"steeple",inKind:"kind",inRel:"minRel",inSort:"sort"}[e.target.id];if(!m)return;S.inbox[m]=m==="minRel"?+e.target.value:e.target.value;renderInbox();});
+async function setStatus(ids,status){let ok=0;for(const id of ids){try{await S.db.collection("hits").doc(id).update({status,triagedAt:new Date().toISOString()});ok++;}catch(e){toast(writeErr(e));break;}}return ok;}
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t||!t.closest("#t-inbox"))return;
+  if(t.dataset.keep){t.disabled=true;await setStatus([t.dataset.keep],"kept");}
+  else if(t.dataset.dismiss){t.disabled=true;await setStatus([t.dataset.dismiss],"dismissed");}
+  else if(t.id==="keepAll"||t.id==="dismissAll"){const st=t.id==="keepAll"?"kept":"dismissed";const ids=inboxFiltered().map(h=>h.id);
+    $("bulkZone").innerHTML=`<span class="row">${st==="kept"?"Keep":"Dismiss"} ${ids.length} hits? <button class="btn sm ${st==="kept"?"primary":"danger"}" id="bulkYes" type="button">${st==="kept"?"Keep":"Dismiss"}</button><button class="btn sm" id="bulkNo" type="button">Cancel</button></span>`;
+    $("bulkNo").onclick=renderInbox;$("bulkYes").onclick=async()=>{$("bulkYes").disabled=true;const n=await setStatus(ids,st);toast(`${n} hits ${st}`);};}
+  else if(t.id==="expInbox"){exportCsv(inboxFiltered(),"inbox");}});
+
+/* ================= tab 5: library ================= */
+const LIBF=[
+ {key:"kind",label:"Type",opts:()=>KINDS,get:h=>[h.kind],sw:id=>KIND_COL[id]},
+ {key:"steeple",label:"STEEPLE",opts:()=>STEEPLE,get:h=>h.steeple||[],sw:id=>`var(--c-${id})`},
+ {key:"horizon",label:"Horizon",opts:()=>HORIZONS,get:h=>[h.horizon]},
+ {key:"force",label:"Push / pull / weight",opts:()=>FORCES,get:h=>[h.force]},
+ {key:"group",label:"Source group",opts:()=>[...new Set(kept().map(h=>h.group))].map(g=>[g,GROUP[g]?GROUP[g].n:g]),get:h=>[h.group]},
+ {key:"lang",label:"Language",opts:()=>[...new Set(kept().map(h=>h.lang))].filter(Boolean).sort().map(l=>[l,LANG[l]?LANG[l].name:l]),get:h=>[h.lang]},
+];
+const kept=()=>S.hits.filter(h=>h.status==="kept");
+function libMatch(h,skip){const toks=S.lib.q.toLowerCase().split(/\s+/).filter(Boolean);if(toks.length){const s=[h.title,h.title_en,h.summary,h.notes,h.sourceName].join(" ").toLowerCase();if(!toks.every(t=>s.includes(t)))return false;}
+  for(const f of LIBF){if(f.key===skip)continue;const sel=S.lib.f[f.key];if(sel.size&&!f.get(h).some(v=>sel.has(v)))return false;}return true;}
+function renderLibrary(){
+  const el=$("t-library");const all=kept();const rows=all.filter(h=>libMatch(h)).sort((a,b)=>(b.triagedAt||b.foundAt||"").localeCompare(a.triagedAt||a.foundAt||""));
+  const keepFocus=document.activeElement&&document.activeElement.id==="libq";
+  const open=new Set([...el.querySelectorAll("details.facet[open]")].map(d=>d.dataset.key));const first=!el.dataset.built;el.dataset.built="1";
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><h2 class="sec">Signal library</h2><p class="lead" style="margin:0">Signals you kept, ready for Step 3 (Futures). Filter by type, STEEPLE, horizon, futures-triangle force, source group or language.</p></div>
+    <div class="row"><nav class="row" aria-label="Library view"><button class="btn sm ${S.lib.view==="list"?"primary":""}" data-lv="list" type="button">List</button><button class="btn sm ${S.lib.view==="radar"?"primary":""}" data-lv="radar" type="button">STEEPLE radar</button></nav>${S.downloads&&rows.length?`<button class="btn sm" id="expLib" type="button">Export CSV</button>`:""}</div></div>
+  <div class="libgrid"><aside>${LIBF.map(f=>{const pool=all.filter(h=>libMatch(h,f.key));const opts=f.opts();if(!opts.length)return "";const isOpen=first?["kind","steeple","horizon"].includes(f.key):open.has(f.key)||S.lib.f[f.key].size>0;
+    return `<details class="facet" data-key="${f.key}" ${isOpen?"open":""}><summary>${esc(f.label)}</summary><div class="opts">${opts.map(([id,l])=>{const n=pool.filter(h=>f.get(h).includes(id)).length;const on=S.lib.f[f.key].has(id);return `<label class="opt ${!n&&!on?"zero":""}"><input type="checkbox" data-lf="${f.key}" value="${esc(id)}" ${on?"checked":""}>${f.sw?`<span class="sw" style="background:${f.sw(id)}"></span>`:""}<span class="l">${esc(l)}</span><span class="n">${n}</span></label>`;}).join("")}</div></details>`;}).join("")}</aside>
+  <section><div class="toolbar"><input class="txt search" id="libq" type="search" placeholder="Search kept signals…" value="${esc(S.lib.q)}" aria-label="Search library"><span class="mono" style="color:var(--muted)">${rows.length} of ${all.length}</span></div>
+  ${!all.length?`<div class="empty"><h3>No signals kept yet</h3><p>Keep hits from the Inbox and they collect here, tagged and linked to their source.</p></div>`:S.lib.view==="radar"?radar(rows):`<div class="list">${rows.map(h=>hitCard(h,"lib")).join("")||`<div class="empty"><h3>No signals match these filters</h3></div>`}</div>`}</section></div>`;
+  if(keepFocus){const i=$("libq");i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+}
+function radar(list){
+  const W=720,R=310,cx=W/2,cy=W/2+10;const ring={H1:[30,120],H2:[120,215],H3:[215,R]};const n=STEEPLE.length,sec=2*Math.PI/n;
+  let g=`<svg viewBox="0 0 ${W} ${W+20}" width="${W}" role="img" aria-label="STEEPLE by horizon radar">`;
+  for(const [r,l] of [[R,"H3 · 10+ yrs"],[215,"H2 · 3–10 yrs"],[120,"H1 · 0–3 yrs"]]){g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${r===215?"var(--soft)":"var(--bg)"}" stroke="var(--line)"/><text x="${cx+4}" y="${cy-r+14}" font-size="11">${l}</text>`;}
+  STEEPLE.forEach(([id,l],i)=>{const a=-Math.PI/2+i*sec;g+=`<line x1="${cx}" y1="${cy}" x2="${cx+R*Math.cos(a)}" y2="${cy+R*Math.sin(a)}" stroke="var(--line)"/>`;const m=a+sec/2;g+=`<text x="${cx+(R+16)*Math.cos(m)}" y="${cy+(R+16)*Math.sin(m)}" font-size="13" font-weight="600" text-anchor="${Math.cos(m)>0.2?"start":Math.cos(m)<-0.2?"end":"middle"}" dominant-baseline="middle" style="fill:var(--c-${id})">${l}</text>`;});
+  for(const h of list){const i=STEEPLE.findIndex(x=>x[0]===(h.steeple||[])[0]);const rr=ring[h.horizon];if(i<0||!rr)continue;
+    const a=-Math.PI/2+i*sec+sec*(0.12+0.76*hash01(h.id+"a"));const d=rr[0]+12+(rr[1]-rr[0]-24)*hash01(h.id+"r");
+    g+=`<circle class="dot" data-open="${esc(h.id)}" cx="${(cx+d*Math.cos(a)).toFixed(1)}" cy="${(cy+d*Math.sin(a)).toFixed(1)}" r="${4+(h.novelty||1)*1.6}" fill="${KIND_COL[h.kind]||"var(--muted)"}" fill-opacity=".85" stroke="var(--panel)" stroke-width="1.5"><title>${esc(h.title_en||h.title)}</title></circle>`;}
+  g+=`</svg>`;
+  return `<div class="chartbox"><p class="lead">Each dot is a kept signal, placed in its main STEEPLE sector and its horizon (nearer the centre is sooner). Size shows novelty; colour shows type. Click a dot for details.</p>${list.length?g:`<div class="empty"><h3>Nothing to plot</h3></div>`}<div class="legend">${KINDS.map(([id,l])=>`<span><i class="sw" style="background:${KIND_COL[id]};border-radius:50%"></i>${l}</span>`).join("")}</div></div>`;
+}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.lf){const set=S.lib.f[t.dataset.lf];t.checked?set.add(t.value):set.delete(t.value);renderLibrary();}});
+let lq;document.addEventListener("input",e=>{if(e.target.id==="libq"){clearTimeout(lq);lq=setTimeout(()=>{S.lib.q=e.target.value.trim();renderLibrary();},200);}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-lv],[data-open],#expLib");if(!t||!t.closest("#t-library"))return;
+  if(t.dataset.lv){S.lib.view=t.dataset.lv;renderLibrary();}else if(t.dataset.open){openDetail(t.dataset.open);}else if(t.id==="expLib"){exportCsv(kept().filter(h=>libMatch(h)),"signals");}});
+function openDetail(id){
+  const h=S.hits.find(x=>x.id===id);if(!h)return;const d=$("dlg");const u=safeUrl(h.url);const rd=(name,arr,val)=>`<div class="chips">${arr.map(([v,l])=>`<label class="tog ${v===val?"on":""}"><input type="radio" name="${name}" value="${v}" ${v===val?"checked":""}>${l}</label>`).join("")}</div>`;
+  d.innerHTML=`<form id="dForm"><div class="dlg-head"><h2 id="dlgTitle">${esc(h.title_en||h.title)}</h2><button class="btn ghost" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body"><p style="margin:0">${esc(h.summary)}</p>
+    <p class="mono" style="margin:0;overflow-wrap:anywhere"><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)} ↗</a><br><span style="color:var(--muted)">Found via ${esc(h.sourceName)} · query: ${esc(h.query)}</span></p>
+    ${S.canWrite?`<div class="form">
+      <div class="field full"><span>Type</span>${rd("d_kind",KINDS,h.kind)}</div>
+      <div class="field full"><span>STEEPLE</span><div class="chips">${STEEPLE.map(([v,l])=>`<label class="tog ${(h.steeple||[]).includes(v)?"on":""}"><input type="checkbox" name="d_st" value="${v}" ${(h.steeple||[]).includes(v)?"checked":""}><span class="sw" style="background:var(--c-${v})"></span>${l}</label>`).join("")}</div></div>
+      <div class="field"><span>Horizon</span>${rd("d_hz",HORIZONS,h.horizon)}</div>
+      <div class="field"><span>Force</span>${rd("d_force",FORCES,h.force)}</div>
+      <label class="field full"><span>Implications / so what?</span><textarea id="d_notes" rows="3" maxlength="3000">${esc(h.notes||"")}</textarea></label></div>`:""}
+  </div>
+  <div class="dlg-foot"><div class="row" id="dZone">${S.canWrite?`<button class="btn sm" type="button" id="dBack">Move back to inbox</button><button class="btn sm danger" type="button" id="dDel">Delete</button>`:""}</div><div class="row"><button class="btn" type="button" data-close>Close</button>${S.canWrite?`<button class="btn primary" type="submit">Save</button>`:""}</div></div></form>`;
+  d.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>d.close());
+  if(S.canWrite){
+    $("dForm").onsubmit=async ev=>{ev.preventDefault();const f=ev.target;const val=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value;
+      try{await S.db.collection("hits").doc(id).update({kind:val("d_kind")||h.kind,steeple:[...f.querySelectorAll('input[name="d_st"]:checked')].map(i=>i.value),horizon:val("d_hz")||h.horizon,force:val("d_force")||h.force,notes:$("d_notes").value.trim()});d.close();toast("Signal saved");}catch(e){toast(writeErr(e));}};
+    $("dBack").onclick=async()=>{await setStatus([id],"inbox");d.close();};
+    $("dDel").onclick=()=>{$("dZone").innerHTML=`<span>Delete for everyone?</span><button class="btn sm danger" type="button" id="dYes">Delete</button><button class="btn sm" type="button" id="dNo">Keep</button>`;$("dNo").onclick=()=>openDetail(id);
+      $("dYes").onclick=async()=>{try{await S.db.collection("hits").doc(id).delete();d.close();toast("Signal deleted");}catch(e){toast(writeErr(e));}};};
+  }
+  if(!d.open)d.showModal();
+}
+async function exportCsv(rows,name){
+  const cols=["title_en","title","summary","url","lang","country","kind","steeple","horizon","force","novelty","relevance","sourceName","group","query","notes","foundAt","status"];
+  const cell=v=>{v=Array.isArray(v)?v.join("; "):v??"";v=String(v);return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;};
+  const csv=[cols.join(","),...rows.map(r=>cols.map(c=>cell(r[c])).join(","))].join("\n");
+  try{await S.downloads.save({filename:`${name}-${(S.brief.topic||"scan").replace(/[^\w-]+/g,"-").slice(0,40)}-${new Date().toISOString().slice(0,10)}.csv`,data:"﻿"+csv});}catch(e){if(e&&e.code!=="cancelled"&&e.code!=="declined")toast("The export didn't save.");}
+}
+
+/* ================= tab 6: negative space ================= */
+const SPHERES=[["main","Mainstream",["news","mainstream","techpop","social","video","podcasts","blogs"]],["expert","Expert",["scholarly","journals","dissertations","thinktank","labs","futures","surveys","books"]],["policy","Policy",["law","gov"]],["market","Market",["business","startups","markets","apps","patents","builders"]],["fringe","Fringe & culture",["fringe","forums","movements","scifi","film","bots","intl"]],["general","General web",["web"]]];
+const SPHERE_OF={};SPHERES.forEach(([id,,gs])=>gs.forEach(g=>SPHERE_OF[g]=id));
+const VERDICTS={silent:["Silent","Expected to matter, yet nobody in the scan or the probes is talking about it."],blind:["Blind spot","The wider world discusses it, but the scan found nothing. Add sources or terms."],under:["Under-discussed","Mentioned far less than its importance suggests."],siloed:["Siloed","Discussed in only one sphere (for example only by experts, or only on the fringe)."],pending:["Not probed","No mentions in the scan. Probe it to tell a true silence from a scan gap."],covered:["Covered","Discussed roughly in proportion to its importance."]};
+const V_ORDER=["silent","blind","under","siloed","pending","covered"];
+const REASONS={taboo:"Taboo or uncomfortable",assumed:"Taken for granted",slow:"Too slow or invisible",no_constituency:"No one speaks for it",fragmented:"Spread across fields",reframed:"Discussed under other names",too_early:"Too early to see",other:"Other"};
+S.neg={busy:"",msg:""};
+const drvTerms=d=>[d.name,...(d.terms||[])].map(x=>String(x).toLowerCase().trim()).filter(x=>x.length>2);
+function coverage(B){
+  const hits=S.hits.filter(h=>h.status!=="dismissed"&&h.kind!=="silence"&&(!h.topic||!B.topic||h.topic===B.topic));
+  return (B.drivers||[]).map(d=>{const t=drvTerms(d);
+    const m=hits.filter(h=>(h.drivers||[]).includes(d.id)||(t.length&&t.some(x=>[h.title_en,h.title,h.summary].join(" ").toLowerCase().includes(x))));
+    const sph={};SPHERES.forEach(s=>sph[s[0]]=0);m.forEach(h=>sph[SPHERE_OF[h.group]||"general"]++);
+    return {d,n:m.length,sph,ex:m.slice(0,2)};});
+}
+function verdicts(B){
+  const cov=coverage(B);const tot=cov.reduce((a,c)=>a+c.n,0)||1;const sal=cov.reduce((a,c)=>a+(+c.d.salience||3),0)||1;
+  return cov.map(c=>{const s=+c.d.salience||3;const p=(B.probes||{})[c.d.id];const pt=p?(p.news||0)+(p.scholarly||0)+(p.web||0):null;let v;
+    if(c.n===0)v=p==null?"pending":pt>=12?"blind":s>=3?"silent":"under";
+    else if(c.n/tot<0.35*s/sal)v="under";
+    else if(c.n>=3&&Math.max(...Object.values(c.sph))===c.n)v="siloed";
+    else v="covered";
+    return Object.assign(c,{v,s,p,pt});
+  }).sort((a,b)=>V_ORDER.indexOf(a.v)-V_ORDER.indexOf(b.v)||b.s-a.s);
+}
+function sphBars(c){const mx=Math.max(1,...Object.values(c.sph));
+  return `<span class="sph" title="${esc(SPHERES.map(([id,l])=>`${l}: ${c.sph[id]}`).join(" · "))}">${SPHERES.map(([id,l])=>`<i class="${c.sph[id]?"on":""}" style="height:${2+Math.round(24*c.sph[id]/mx)}px" aria-label="${esc(l)} ${c.sph[id]}"></i>`).join("")}</span>`;}
+function renderSilence(){
+  const el=$("t-silence"),B=S.brief,N=S.neg;const rows=verdicts(B);const fresh=B.driversFor===topicKey(B);
+  const counts={};rows.forEach(r=>counts[r.v]=(counts[r.v]||0)+1);
+  const canAI=!!S.sample&&S.canWrite,busy=!!N.busy;
+  const probeTargets=rows.filter(r=>r.v!=="covered"&&r.v!=="siloed").length;
+  el.innerHTML=`<div style="margin-bottom:12px"><h2 class="sec">Negative space</h2><p class="lead" style="margin:0">The drivers people <em>should</em> be talking about for this topic but aren't. ${esc(S.aiName||"Claude")} lists the drivers a serious conversation would be expected to cover, the console checks how often your scan actually mentions each one, and targeted probes tell a real silence apart from a gap in your sources.</p></div>
+  ${!B.topic?`<div class="empty"><h3>Set a topic first</h3><p>The negative-space map is built from the scan topic on the Brief tab.</p><p><a class="btn primary" href="#brief">Go to Brief</a></p></div>`:`
+  <div class="toolbar" style="flex-wrap:wrap">
+    <button class="btn ${rows.length?"":"primary"}" id="ngMap" type="button" ${!canAI||busy?"disabled":""}>${N.busy==="map"?"Mapping…":rows.length?"1 · Re-map expected drivers":"1 · Map expected drivers"}</button>
+    <button class="btn" id="ngProbe" type="button" ${!rows.length||!S.mcp||!S.canWrite||busy||!probeTargets?"disabled":""}>${N.busy==="probe"?"Probing…":`2 · Probe silences${probeTargets?` (${probeTargets})`:""}`}</button>
+    <button class="btn" id="ngInterp" type="button" ${!rows.length||!canAI||busy?"disabled":""}>${N.busy==="interp"?"Interpreting…":"3 · Interpret silences"}</button>
+    <span class="mono" style="color:var(--muted)" role="status">${esc(N.msg)}</span></div>
+  ${!S.sample?`<p class="mono" style="color:var(--muted)">Mapping and interpreting need ${esc(S.aiName||"Claude")}, which isn't available in this view.</p>`:""}
+  ${rows.length&&!fresh?`<p class="drv-note">These drivers were mapped for a different topic. Re-map them to match "${esc(B.topic)}".</p>`:""}
+  ${!rows.length?`<div class="empty"><h3>No expected drivers yet</h3><p>Start with step 1. You can then edit the list, add drivers of your own, and run steps 2 and 3. Scan hits tagged with a driver, or mentioning its terms, count as coverage.</p></div>`:`
+  <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap">${V_ORDER.filter(v=>counts[v]).map(v=>`<span class="vd ${v}" title="${esc(VERDICTS[v][1])}">${counts[v]} ${esc(VERDICTS[v][0])}</span>`).join("")}<span class="mono" style="color:var(--muted)">from ${S.hits.filter(h=>h.status!=="dismissed"&&h.kind!=="silence").length} scan hits</span></div>
+  <details style="margin-bottom:10px"><summary class="mono">How the verdicts work</summary><ul class="lead">${V_ORDER.map(v=>`<li><b>${esc(VERDICTS[v][0])}</b>: ${esc(VERDICTS[v][1])}</li>`).join("")}<li>Bars show mentions by sphere: ${SPHERES.map(s=>esc(s[1])).join(", ")}.</li></ul></details>
+  <div class="list">${rows.map(r=>drvRow(r,B)).join("")}</div>`}
+  ${S.canWrite?`<form id="ngAdd" class="toolbar" style="margin-top:14px;flex-wrap:wrap"><input class="txt" id="ngName" placeholder="Add a driver you expect to matter" maxlength="80" aria-label="Driver name" required><select id="ngSt" aria-label="STEEPLE">${STEEPLE.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select><input class="txt" id="ngTerms" placeholder="Search terms, comma separated" maxlength="200" aria-label="Search terms"><button class="btn sm" type="submit">Add driver</button></form>`:""}`}`;
+}
+function drvRow(r,B){
+  const d=r.d,p=r.p,note=(B.silenceNotes||{})[d.id];const pc=(k)=>p&&p[k]!=null?(p[k]>=20?"20+":p[k]):"—";
+  const ex=[...r.ex.map(h=>({title:h.title_en||h.title,url:h.url,src:"scan"})),...(p&&p.ex||[]).slice(0,2)];
+  return `<article class="hit" data-drv="${esc(d.id)}"><div>
+    <div class="row" style="gap:8px;margin-bottom:4px"><span class="vd ${r.v}" title="${esc(VERDICTS[r.v][1])}">${esc(VERDICTS[r.v][0])}</span><span class="sl" style="background:var(--c-${esc(d.steeple)})" title="${esc(lab(STEEPLE,d.steeple))}">${esc(d.steeple)}</span>${d.custom?`<span class="mono" style="color:var(--muted)">added by you</span>`:""}</div>
+    <div class="drv-name">${esc(d.name)}</div><div class="drv-why">${esc(d.why||"")}</div>
+    ${note?`<div class="drv-note"><b>${esc(REASONS[note.reason]||note.reason||"")}</b>${note.explain?` · ${esc(note.explain)}`:""}${note.implication?`<br><span style="color:var(--muted)">So what:</span> ${esc(note.implication)}`:""}${note.question?`<br><span style="color:var(--muted)">Ask:</span> ${esc(note.question)}`:""}${(note.alt_terms||[]).length?`<br><span style="color:var(--muted)">Try searching:</span> ${esc(note.alt_terms.join(", "))}`:""}</div>`:""}
+    ${ex.length?`<p class="mono" style="margin:6px 0 0;font-size:12px">${ex.map(x=>`<a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(String(x.title||host(x.url)).slice(0,70))}</a> <span style="color:var(--muted)">(${esc(x.src)})</span>`).join(" · ")}</p>`:""}
+  </div>
+  <div class="acts">${S.canWrite?`<select data-sal="${esc(d.id)}" aria-label="Importance of ${esc(d.name)}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${r.s===n?"selected":""}>Importance ${n}</option>`).join("")}</select><button class="btn sm" data-ngsave="${esc(d.id)}" type="button">Save to library</button><button class="btn sm ghost" data-ngdel="${esc(d.id)}" type="button" aria-label="Remove ${esc(d.name)}">Remove</button>`:""}</div>
+  <div class="meta"><span>In scan: <b>${r.n}</b></span>${sphBars(r)}<span>Probes · news ${pc("news")} · research ${pc("scholarly")} · web ${pc("web")}</span><span class="mono" title="Terms used to match scan hits">${esc((d.terms||[]).join(", "))}</span></div></article>`;
+}
+async function mapDrivers(){
+  const B=S.brief,N=S.neg;N.busy="map";N.msg="";renderSilence();
+  const prompt=`You are a strategic foresight analyst (Houston Foresight Framework, Step 2: Scanning).
+Scan topic: "${B.topic}"${B.synonyms.length?` (also: ${B.synonyms.join(", ")})`:""}.${B.question?` Focal question: "${B.question}".`:""} Time horizon: to ${B.horizonYear}.
+List 15 drivers of change that a well-informed observer would EXPECT any serious discussion of this topic's future to address. Cover all seven STEEPLE categories (Social, Technological, Economic, Environmental, Political, Legal, Ethical). Include the obvious big drivers, and also the uncomfortable, unglamorous, slow-moving, politically awkward or cross-disciplinary ones that conversations about this topic tend to leave out.
+Reply with only a JSON array. Each item:
+{"name": short driver name (max 60 characters), "steeple": one of "S","T","Ec","En","P","L","Et", "why": one sentence on why it should be part of the conversation, "terms": 3-6 short English search terms (1-3 words each) that text discussing this driver would contain, "salience": 1-5 (how strongly it should shape the topic's future)}`;
+  try{
+    const r=await S.sample.json(prompt,{modelTier:"default",cache:false});const arr=(Array.isArray(r)?r:(r&&r.drivers)||[]).slice(0,20);
+    if(!arr.length)throw new Error("empty");
+    const custom=(B.drivers||[]).filter(d=>d.custom);const seen=new Set(custom.map(d=>d.id));
+    const fresh=arr.map(x=>({id:"d"+fnv(String(x.name||"")).slice(0,6),name:String(x.name||"").slice(0,80),steeple:STEEPLE.some(s=>s[0]===x.steeple)?x.steeple:"S",why:String(x.why||"").slice(0,300),
+      terms:(Array.isArray(x.terms)?x.terms:[]).map(t=>String(t).slice(0,40)).filter(Boolean).slice(0,6),salience:Math.min(5,Math.max(1,Math.round(+x.salience||3)))})).filter(d=>d.name&&!seen.has(d.id)&&(seen.add(d.id),true));
+    B.drivers=[...fresh,...custom];B.driversFor=topicKey(B);
+    const ids=new Set(B.drivers.map(d=>d.id));for(const k of ["probes","silenceNotes"]){B[k]=Object.fromEntries(Object.entries(B[k]||{}).filter(([id])=>ids.has(id)));}
+    saveBrief();N.msg=`${fresh.length} expected drivers mapped. Next scans will tag hits with them.`;
+  }catch(e){N.msg=e&&e.code==="not_granted"?`${S.aiName||"Claude"} access was declined.`:e&&e.code==="rate_limited"?"Rate limited. Wait a minute and try again.":"Couldn't map drivers. Try again.";}
+  N.busy="";renderSilence();
+}
+async function probeSilences(){
+  const B=S.brief,N=S.neg;N.busy="probe";N.msg="Checking the search service…";renderSilence();
+  if(!S.searchStatus&&!(await searchReady())){N.busy="";N.msg=`Probing needs the Foresight Search service, which isn't connected${S.desktop?". Add a search key in Settings.":" in this view."}`;renderSilence();return;}
+  const ready=id=>(S.searchStatus||[]).some(e=>e.engine===id&&e.ready);
+  const plan=[["news",ready("news")?"news":"gdelt"],["scholarly","openalex"],...(ready("web")?[["web","web"]]:[])];
+  const targets=verdicts(B).filter(r=>r.v!=="covered"&&r.v!=="siloed");let i=0,fails=0;
+  B.probes=B.probes||{};
+  for(const r of targets){const d=r.d;i++;N.msg=`Probing ${i} of ${targets.length}: ${d.name}`;renderSilence();
+    const terms=(d.terms&&d.terms.length?d.terms:[d.name]).slice(0,3);const q=`${termExpr([B.topic,...B.synonyms.slice(0,1)])} ${termExpr(terms)}`;
+    const out={at:new Date().toISOString(),query:q,ex:[]};
+    for(const [k,engine] of plan){
+      try{const res=await S.mcp.callTool(SEARCH_SERVER,"search",{engine,query:q,count:20,...(B.region==="us"?{country:"US"}:{})},{cache:false});const p=(res&&res.payload)||{};
+        out[k]=+p.count||0;(p.results||[]).slice(0,1).forEach(x=>out.ex.push({title:x.title,url:x.url,src:k}));}
+      catch(e){out[k]=null;fails++;if(e&&["server_not_connected","server_not_found","needs_reauth","not_granted"].includes(e.code)){N.msg="The search service stopped responding.";i=targets.length;break;}}
+    }
+    B.probes[d.id]=out;
+  }
+  saveBrief();N.busy="";if(!/stopped/.test(N.msg))N.msg=`Probed ${targets.length} drivers${fails?` (${fails} searches failed)`:""}.`;renderSilence();
+}
+async function interpretSilences(){
+  const B=S.brief,N=S.neg;N.busy="interp";N.msg="";renderSilence();
+  const rows=verdicts(B).filter(r=>r.v!=="covered");
+  if(!rows.length){N.busy="";N.msg="Nothing to interpret: every driver is covered.";renderSilence();return;}
+  const prompt=`You are a strategic foresight analyst. For the scan topic "${B.topic}"${B.question?` (focal question: "${B.question}")`:""}, a horizon scan was checked against drivers that a serious conversation would be expected to address. These drivers are missing or thin:
+${rows.map(r=>`${r.d.id}: ${r.d.name} [${VERDICTS[r.v][0]}; importance ${r.s}/5; ${r.n} scan mentions; by sphere ${SPHERES.map(([id,l])=>`${l} ${r.sph[id]}`).join(", ")}${r.p?`; probe results news ${r.p.news??"?"}, research ${r.p.scholarly??"?"}, web ${r.p.web??"?"} (max 20 each)`:""}]`).join("\n")}
+For each, explain the silence. Reply with only a JSON array, one item per driver:
+{"id": driver id, "reason": one of ${Object.keys(REASONS).map(k=>`"${k}"`).join(", ")}, "explain": 1-2 sentences on why people are not discussing it, "implication": one sentence on what the silence means for the topic's future, "question": one question a futurist should start asking, "alt_terms": 2-4 other words people might use for it}`;
+  try{const r=await S.sample.json(prompt,{modelTier:"default",cache:false});const arr=Array.isArray(r)?r:[];const ids=new Set(rows.map(x=>x.d.id));
+    B.silenceNotes=B.silenceNotes||{};let n=0;
+    for(const x of arr){if(!x||!ids.has(String(x.id)))continue;B.silenceNotes[x.id]={reason:REASONS[x.reason]?x.reason:"other",explain:String(x.explain||"").slice(0,400),implication:String(x.implication||"").slice(0,300),question:String(x.question||"").slice(0,200),alt_terms:(Array.isArray(x.alt_terms)?x.alt_terms:[]).map(t=>String(t).slice(0,40)).slice(0,4)};n++;}
+    saveBrief();N.msg=`Interpreted ${n} silences.`;
+  }catch(e){N.msg=e&&e.code==="not_granted"?`${S.aiName||"Claude"} access was declined.`:"Couldn't interpret just now. Try again.";}
+  N.busy="";renderSilence();
+}
+async function saveSilence(id){
+  const B=S.brief;const r=verdicts(B).find(x=>x.d.id===id);if(!r)return;const d=r.d,note=(B.silenceNotes||{})[id]||{};
+  const doc={url:"",title:`Negative space: ${d.name}`,title_en:`Negative space: ${d.name}`,summary:[`${VERDICTS[r.v][0]} (${r.n} scan mentions, importance ${r.s}/5).`,d.why,note.explain,note.implication&&`So what: ${note.implication}`,note.question&&`Ask: ${note.question}`].filter(Boolean).join(" ").slice(0,900),
+    lang:"en",country:"",kind:"silence",steeple:[d.steeple],horizon:"H2",force:"weight",novelty:4,relevance:r.s,drivers:[d.id],sourceId:"negspace",sourceName:"Negative-space analysis",group:"analysis",
+    query:(r.p&&r.p.query)||(d.terms||[]).join(", "),queryLang:"en",topic:B.topic,status:"kept",foundAt:new Date().toISOString(),triagedAt:new Date().toISOString(),scout:S.me||null,notes:note.implication||""};
+  try{await S.db.collection("hits").doc("s"+fnv(B.topic+"|"+id)).set(doc);toast("Saved to the Signal library");}catch(e){toast(writeErr(e));}
+}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!t.closest("#t-silence")||S.neg.busy)return;const B=S.brief;
+  if(t.id==="ngMap")mapDrivers();else if(t.id==="ngProbe")probeSilences();else if(t.id==="ngInterp")interpretSilences();
+  else if(t.dataset.ngsave){t.disabled=true;saveSilence(t.dataset.ngsave);}
+  else if(t.dataset.ngdel){const id=t.dataset.ngdel;B.drivers=(B.drivers||[]).filter(d=>d.id!==id);if(B.probes)delete B.probes[id];if(B.silenceNotes)delete B.silenceNotes[id];saveBrief();renderSilence();}});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.sal)return;const d=(S.brief.drivers||[]).find(x=>x.id===t.dataset.sal);if(d){d.salience=+t.value;saveBrief();renderSilence();}});
+document.addEventListener("submit",e=>{if(e.target.id!=="ngAdd")return;e.preventDefault();const B=S.brief;const name=$("ngName").value.trim();if(!name)return;
+  const id="u"+fnv(name+Date.now()).slice(0,6);B.drivers=[...(B.drivers||[]),{id,name:name.slice(0,80),steeple:$("ngSt").value,why:"Added by you.",terms:list_($("ngTerms").value).slice(0,6),salience:4,custom:true}];
+  if(!B.driversFor)B.driversFor=topicKey(B);saveBrief();renderSilence();});
+
+/* ================= routing & boot ================= */
+function route(){const h=location.hash.replace("#","");S.tab=TABS.includes(h)?h:"brief";render();}
+window.addEventListener("hashchange",route);
+route();
+(async()=>{
+  const c=window.claude;if(!c||typeof c.use!=="function"){S.dbState="none";S.loaded=true;render();return;}
+  c.use("sample").then(s=>{S.sample=s||null;render();}).catch(()=>{});
+  c.use("downloads").then(d=>{S.downloads=d||null;}).catch(()=>{});
+  S.desktop=c.desktop===true;S.aiName=S.desktop?(c.aiName||"an AI provider"):"Claude";
+  c.use("mcp").then(async m=>{S.mcp=m||null;if(m&&S.desktop)await searchReady();if(S.tab==="run")renderRun();}).catch(()=>{});
+  const [db,user]=await Promise.all([c.use("db").catch(()=>null),c.use("user").catch(()=>null)]);
+  S.user=user;
+  if(user){try{S.me=await user.id();}catch{}try{const w=await user.can("data.write");S.canWrite=w!==false;}catch{S.canWrite=true;}}
+  if(!db){S.dbState="none";S.loaded=true;S.canWrite=false;render();return;}
+  S.db=db;
+  const timer=setTimeout(()=>{if(!S.loaded){S.dbState="slow";render();}},10000);
+  db.doc("briefs/current").onSnapshot(snap=>{
+    if(snap.exists&&!snap.metadata.hasPendingWrites&&!saving&&Date.now()-lastEdit>4000){const d=snap.data();S.brief=Object.assign(structuredClone(DEFAULT_BRIEF),d);
+      if(S.tab==="brief"){$("t-brief").dataset.built=document.activeElement&&$("t-brief").contains(document.activeElement)?"1":"";renderBrief();}else render();}
+  },()=>{});
+  db.collection("hits").onSnapshot(snap=>{
+    S.hits=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    if(!snap.metadata.fromCache){clearTimeout(timer);S.dbState="ok";S.loaded=true;}else if(S.hits.length)S.loaded=true;
+    if(S.tab!=="brief")render();else{$("sInbox").textContent=S.hits.filter(h=>h.status==="inbox").length;}
+    const inb=S.hits.filter(h=>h.status==="inbox").length,kp=S.hits.filter(h=>h.status==="kept").length;$("bInbox").textContent=inb;$("bKept").textContent=kp;$("sKept").textContent=kp;$("sInbox").textContent=inb;
+  },err=>{clearTimeout(timer);S.dbState=err&&err.code==="revoked"?"none":"error";S.loaded=true;render();});
+  db.collection("scans").orderBy("startedAt","desc").limit(5).onSnapshot(snap=>{S.scans=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(S.tab==="run"&&!S.run.active)renderRun();},()=>{});
+})();
+})();
+</script>

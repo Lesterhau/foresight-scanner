@@ -1,0 +1,52 @@
+# Builds Windows and macOS installers.
+# Push a tag like v1.0.1 to publish them as a GitHub release (the installed apps update from there).
+# Run it by hand from the Actions tab to get test builds as downloadable artifacts without publishing.
+name: Build installers
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Offline checks
+        run: npm run check
+
+      - name: Build (and publish on tags)
+        shell: bash
+        run: npx electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }} --config.publish.owner=${{ github.repository_owner }} --config.publish.repo=${{ github.event.repository.name }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No signing certificates are configured, so builds are unsigned (see README).
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Keep test builds
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.zip
+          if-no-files-found: ignore
+          retention-days: 14
