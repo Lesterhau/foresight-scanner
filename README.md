@@ -23,7 +23,7 @@ Keys are encrypted with the operating system's key store (Windows DPAPI or the m
 Download the installer for your system from the **Releases** page:
 
 - **Windows:** `Foresight-Scanner-Setup-x.y.z.exe`. The build is unsigned, so SmartScreen may say "Windows protected your PC": choose **More info → Run anyway**.
-- **macOS:** the `.dmg`. The build is unsigned, so the first time, right-click the app and choose **Open**, or allow it under System Settings → Privacy & Security. Automatic updates on macOS need a signed build, so Mac users download new versions by hand.
+- **macOS:** the `.dmg`: the one ending in `-arm64` for Apple-silicon Macs (M1 and later), the other for older Intel Macs. The build is unsigned, so the first time, right-click the app and choose **Open**, or allow it under System Settings → Privacy & Security. Automatic updates on macOS need a signed build, so Mac users download new versions by hand.
 
 ## Updates
 
