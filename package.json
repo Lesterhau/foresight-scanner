@@ -1,7 +1,7 @@
 {
   "name": "ansoff",
   "productName": "Ansoff",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ansoff: horizon-scanning console for Step 2 of the Houston Foresight Framework. Bring your own AI and search keys.",
   "main": "main.js",
   "private": true,
@@ -60,6 +60,12 @@
     },
     "dmg": {
       "artifactName": "Ansoff-Mac-${arch}.${ext}"
+    },
+    "appx": {
+      "applicationId": "Ansoff",
+      "displayName": "Ansoff",
+      "backgroundColor": "#24507a",
+      "artifactName": "Ansoff-Store.${ext}"
     }
   },
   "dependencies": {

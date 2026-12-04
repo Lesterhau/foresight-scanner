@@ -8,6 +8,6 @@
 
 **Step-by-step install instructions** (including what to click when Windows or your Mac shows a warning): see the [project page](https://github.com/Lesterhau/ansoff#download).
 
-Already installed on Windows? The app updates itself; nothing to do.
+Already installed? Click **Get latest fixes** in the app's menu bar (Mac: File → Get latest fixes). No uninstalling.
 
 You can ignore the other files under "Assets" below: the app uses them to update itself.

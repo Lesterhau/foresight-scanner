@@ -21,7 +21,7 @@ These links always give you the newest version.
 ## Install on Windows
 
 1. Open your **Downloads** folder and double-click **Ansoff-Setup**.
-2. Windows may show a blue box saying **"Windows protected your PC"**. This appears because the app is new and not from a big company. Click **More info**, then **Run anyway**.
+2. Windows may show a blue box saying **"Windows protected your PC"**. It appears because the app isn't sold through Microsoft or signed by a big company, not because anything is wrong with it. Click **More info**, then **Run anyway**. (A Microsoft Store version without this warning is on the way.)
 3. Click **Next** through the installer, then **Finish**. Ansoff opens, and you'll find it in the Start menu from now on.
 
 The app updates itself when a new version comes out.
@@ -39,12 +39,15 @@ On a Mac, download new versions from the links above when they come out.
 
 The app needs an AI to read search results. Each person uses their own account, so nobody pays for anyone else's scans.
 
-1. The **Settings** window opens by itself, with **OpenRouter (easiest)** selected.
+1. The **Settings** window opens by itself, with **OpenRouter** selected. Pick it unless you already have an API key from OpenAI, Google or Anthropic. (A ChatGPT Plus, Gemini, Copilot or Claude Pro subscription can't be used by other apps.)
 2. Click **Sign in with OpenRouter**. A page opens in your web browser.
 3. Sign in, or create a free account. You can use your Google account.
 4. Click **Authorize**. Go back to the app: it says **Connected ✓**.
-5. Add a few dollars of credit at [openrouter.ai/settings/credits](https://openrouter.ai/settings/credits). Scans use a little at a time, and the app's connection has a $10 spending limit unless you change it.
-6. Click **Test AI connection** to check, then close Settings and start scanning.
+5. Add credit at [openrouter.ai/settings/credits](https://openrouter.ai/settings/credits); $5 is plenty to start. The account is free and there's no subscription: each scan uses a little credit, and the app's connection stops at $10 of spending unless you change it.
+6. Leave **Which models** on **Recommended** (or choose **Lowest cost** or **Best quality**).
+7. Click **Test AI connection** to check, then close Settings and start scanning.
+
+Never share an API key or paste it into ChatGPT or any other AI chat: it works like a password that can spend your money.
 
 Optional: a free **Brave Search** key adds general web and news results. Get one at [brave.com/search/api](https://brave.com/search/api/) and paste it in Settings under **Search**.
 
@@ -68,10 +71,12 @@ Keys are encrypted with the operating system's key store (Windows DPAPI or the m
 
 **Negative space** finds the drivers people should be talking about but aren't. The AI maps the drivers a serious conversation would be expected to cover, the app counts how often your scan actually mentions each one (by sphere: mainstream, expert, policy, market, fringe), targeted probes tell a true silence apart from a gap in your sources, and the AI suggests why each silence exists.
 
-## Updates
+## Updates and fixes
 
-- **Console updates** (new sources, features, fixes to the scanning page) come straight from this repository's `app/console.html` the next time the app starts, with no reinstall. Turn this off in Settings if you prefer.
-- **App updates** (Windows) install automatically from new GitHub releases.
+When you hear a fix is out, click **Get latest fixes** in the menu bar at the top of the window (on a Mac: **File → Get latest fixes**). It loads the newest scanning page right away and, on Windows, downloads the newest app version and asks to restart. No uninstalling.
+
+- **Scanning page fixes** (new sources, features, model choices) come from this repository's `app/console.html` and `app/models.json`, by themselves each time the app starts, or right away with Get latest fixes.
+- **New app versions** (Windows) install by themselves from new GitHub releases, or right away with Get latest fixes. On a Mac, Get latest fixes opens the download page when a new version is out.
 
 ## For the maintainer
 
@@ -88,6 +93,10 @@ npm run release-console -- path/to/signal-desk.html
 ```
 
 This rebuilds `app/console.html`, bumps `app/page-version.json`, and keeps a copy in `page/`. Commit and push to `main`: everyone gets it on their next launch.
+
+Replacing a retired AI model: edit `app/models.json` and push to `main`. Installed apps pick it up with Get latest fixes, without a new version.
+
+Getting rid of the Windows warning: see [docs/remove-windows-warning.md](docs/remove-windows-warning.md).
 
 Releasing a new app version: bump `"version"` in `package.json`, commit, and push a matching tag (`v1.0.1`).
 

@@ -9,6 +9,8 @@ const pkg = require("./package.json");
 
 let autoUpdater = null;
 try { autoUpdater = require("electron-updater").autoUpdater; } catch { /* updater not installed in dev */ }
+// Unsigned Mac apps can't replace themselves, so on a Mac the app only tells people a new version is out.
+if (autoUpdater && process.platform === "darwin") autoUpdater.autoDownload = false;
 
 // The app was called "Foresight Scanner" before 1.1.0. Keep that data folder so nobody loses their scans or keys.
 // Test runs use a throwaway folder instead.
@@ -45,7 +47,7 @@ const aiName = () => (llmReady() ? llm.PROVIDERS[settings.provider].label : "");
 function publicSettings() {
   return {
     provider: settings.provider, models: settings.models, baseUrl: settings.baseUrl, repo: settings.repo, pageUpdates: settings.pageUpdates, appUpdates: settings.appUpdates,
-    keys: Object.fromEntries(KEY_NAMES.map((n) => [n, !!settings.keys[n]])), encrypted: canEncrypt(), providers: Object.fromEntries(Object.entries(llm.PROVIDERS).map(([id, p]) => [id, { label: p.label, key: p.key, models: p.models }])),
+    keys: Object.fromEntries(KEY_NAMES.map((n) => [n, !!settings.keys[n]])), encrypted: canEncrypt(), providers: Object.fromEntries(Object.entries(llm.PROVIDERS).map(([id, p]) => [id, { label: p.label, key: p.key, presets: llm.presets()[id] || {} }])),
     version: app.getVersion(), pageVersion: currentPage().version, dataDir: DATA,
   };
 }
@@ -57,21 +59,32 @@ function currentPage() {
   if (settings.pageUpdates && cached && cached.version > BUNDLED.version && fs.existsSync(path.join(FILES.page, "console.html"))) return { dir: FILES.page, version: cached.version };
   return BUNDLED;
 }
+// Model presets that arrive with console updates replace retired models without a new app version.
+const MODELS_FILE = path.join(FILES.page, "models.json");
+llm.setPresets(readJson(path.join(__dirname, "app", "models.json"), null));
+if (settings.pageUpdates) llm.setPresets(readJson(MODELS_FILE, null));
+async function checkModels(raw) {
+  try {
+    const obj = JSON.parse(await fetchText(raw + "models.json"));
+    if (llm.setPresets(obj)) { fs.mkdirSync(FILES.page, { recursive: true }); writeJson(MODELS_FILE, obj); }
+  } catch { /* keep the presets we have */ }
+}
 async function fetchText(url) { const r = await fetch(url, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); }
 // Downloads console.html from the configured repo when its page-version.json is newer. Returns a short status line.
 async function checkPageUpdate() {
-  if (!settings.pageUpdates) return "Console updates are turned off.";
-  if (!REPO_RE.test(settings.repo || "")) return "No GitHub repository is set for console updates.";
+  if (!settings.pageUpdates) return "Automatic fixes are turned off.";
+  if (!REPO_RE.test(settings.repo || "")) return "No GitHub project is set for updates (Settings, Updates, Advanced).";
   const raw = `https://raw.githubusercontent.com/${settings.repo}/main/app/`;
+  await checkModels(raw);
   const remote = JSON.parse(await fetchText(raw + "page-version.json"));
-  if (!(remote.version > currentPage().version)) return `The console is up to date (version ${currentPage().version}).`;
+  if (!(remote.version > currentPage().version)) return `The scanning page is up to date (version ${currentPage().version}).`;
   const html = await fetchText(raw + "console.html");
-  if (!/Foresight Scanning Console/.test(html) || !html.includes('src="shim.js"')) throw new Error("The downloaded console didn't look right, so it was not used.");
+  if (!/Foresight Scanning Console/.test(html) || !html.includes('src="shim.js"')) throw new Error("The downloaded update didn't look right, so it was not used.");
   fs.mkdirSync(FILES.page, { recursive: true });
   fs.writeFileSync(path.join(FILES.page, "console.html"), html);
   fs.copyFileSync(path.join(BUNDLED.dir, "shim.js"), path.join(FILES.page, "shim.js"));
   writeJson(path.join(FILES.page, "page-version.json"), { version: remote.version });
-  return `Console updated to version ${remote.version}.`;
+  return `The scanning page was updated to version ${remote.version}.`;
 }
 
 /* ---------- windows ---------- */
@@ -98,18 +111,62 @@ function buildMenu() {
   const isMac = process.platform === "darwin";
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(isMac ? [{ role: "appMenu" }] : []),
-    { label: "File", submenu: [{ label: "Settings…", accelerator: "CmdOrCtrl+,", click: openSettings }, { type: "separator" }, { label: "Open data folder", click: () => shell.openPath(DATA) }, { type: "separator" }, isMac ? { role: "close" } : { role: "quit" }] },
+    { label: "File", submenu: [{ label: "Settings…", accelerator: "CmdOrCtrl+,", click: openSettings }, { label: "Get latest fixes", click: () => getLatestFixes(null) }, { type: "separator" }, { label: "Open data folder", click: () => shell.openPath(DATA) }, { type: "separator" }, isMac ? { role: "close" } : { role: "quit" }] },
     { role: "editMenu" },
     { label: "View", submenu: [{ role: "reload" }, { role: "toggleDevTools" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }] },
     { label: "Help", submenu: [
-      { label: "Check for console updates", click: async () => { let msg; try { msg = await checkPageUpdate(); if (/updated/.test(msg) && mainWin) mainWin.loadFile(path.join(currentPage().dir, "console.html")); } catch (e) { msg = `Couldn't check: ${e.message}`; } dialog.showMessageBox({ message: msg }); } },
-      { label: "Check for app updates", click: () => checkAppUpdate(true) },
+      { label: "Get latest fixes", click: () => getLatestFixes(null) },
       ...(REPO_RE.test(settings.repo || "") ? [{ label: "Project page", click: () => shell.openExternal(`https://github.com/${settings.repo}`) }] : []),
       { label: `About (version ${app.getVersion()})`, enabled: false },
     ] },
+    // A one-click item in the menu bar (Windows): the thing to tell people when a fix is out.
+    ...(isMac ? [] : [{ label: "Get latest fixes", click: () => getLatestFixes(null) }]),
   ]));
 }
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+// "Get latest fixes": pulls the newest console (applied right away) and, on Windows, downloads and installs the newest app
+// version, then offers to restart. Used from the menu (dialogs) and from Settings (returns the lines to show).
+let fixing = null;
+function getLatestFixes(fromSettings) {
+  if (!fixing) fixing = runFixes(fromSettings).finally(() => { fixing = null; });
+  return fixing;
+}
+async function runFixes(fromSettings) {
+  const lines = [];
+  if (!settings.pageUpdates) { settings.pageUpdates = true; writeJson(FILES.settings, settings); lines.push("Automatic fixes were turned off; they are on again."); }
+  try {
+    const msg = await checkPageUpdate();
+    lines.push(msg);
+    if (/updated/.test(msg) && mainWin) mainWin.loadFile(path.join(currentPage().dir, "console.html"));
+  } catch (e) { lines.push(`Couldn't download fixes: ${e.message}`); }
+  let restart = null;
+  if (process.windowsStore) lines.push("The Microsoft Store installs new app versions for you.");
+  else if (!autoUpdater || !app.isPackaged) lines.push("New app versions install in the installed app only.");
+  else {
+    try {
+      const r = await autoUpdater.checkForUpdates();
+      const v = r && r.updateInfo && r.updateInfo.version;
+      if (v && newer(v, app.getVersion())) {
+        if (process.platform === "win32") {
+          await (r.downloadPromise || autoUpdater.downloadUpdate());
+          restart = v;
+          lines.push(`App version ${v} is downloaded and ready.`);
+        } else {
+          lines.push(`App version ${v} is out. On a Mac, download it from the project page (it opens now) and drag it into Applications again. Your scans and settings are kept.`);
+          if (REPO_RE.test(settings.repo || "")) shell.openExternal(`https://github.com/${settings.repo}#download`);
+        }
+      } else lines.push(`The app is up to date (version ${app.getVersion()}).`);
+    } catch (e) { lines.push(`Couldn't check for a new app version: ${e.message}`); }
+  }
+  const parent = (fromSettings && settingsWin) || mainWin || undefined;
+  if (restart) {
+    const { response } = await dialog.showMessageBox(parent, { type: "info", buttons: ["Restart now", "Later"], defaultId: 0, cancelId: 1, message: `Ansoff ${restart} is ready`, detail: "Restart to finish installing it. It takes a few seconds, and your scans and settings are kept. If you choose Later, it installs the next time you close the app." });
+    if (response === 0) { setImmediate(() => autoUpdater.quitAndInstall(true, true)); }
+  } else if (!fromSettings) dialog.showMessageBox(parent, { message: "Get latest fixes", detail: lines.join("\n") });
+  return lines.join("\n");
+}
 function checkAppUpdate(manual) {
+  if (process.windowsStore) return; // the Store updates Store installs
   if (!autoUpdater || !app.isPackaged) { if (manual) dialog.showMessageBox({ message: "App updates work in the installed app only." }); return; }
   if (!settings.appUpdates && !manual) return;
   autoUpdater.checkForUpdatesAndNotify().then((r) => { if (manual && (!r || !r.updateInfo || r.updateInfo.version === app.getVersion())) dialog.showMessageBox({ message: "You have the latest version." }); })
@@ -136,7 +193,7 @@ handle("downloads:save", async (e, { filename, data } = {}) => {
 handle("settings:get", () => publicSettings());
 handle("settings:set", (e, { patch = {}, keys = {} } = {}) => {
   if (patch.provider && llm.PROVIDERS[patch.provider]) settings.provider = patch.provider;
-  if (patch.models && typeof patch.models === "object") settings.models = Object.fromEntries(Object.entries(patch.models).filter(([p]) => llm.PROVIDERS[p]).map(([p, m]) => [p, { quick: String(m.quick || "").slice(0, 100), default: String(m.default || "").slice(0, 100) }]));
+  if (patch.models && typeof patch.models === "object") settings.models = Object.fromEntries(Object.entries(patch.models).filter(([p]) => llm.PROVIDERS[p]).map(([p, m]) => [p, ["recommended", "budget", "best"].includes(m && m.preset) ? { preset: m.preset } : { quick: String((m && m.quick) || "").trim().slice(0, 100), default: String((m && m.default) || "").trim().slice(0, 100) }]));
   if (typeof patch.baseUrl === "string") settings.baseUrl = patch.baseUrl.trim().slice(0, 300);
   if (typeof patch.repo === "string") settings.repo = REPO_RE.test(patch.repo.trim()) ? patch.repo.trim() : "";
   if (typeof patch.pageUpdates === "boolean") settings.pageUpdates = patch.pageUpdates;
@@ -160,6 +217,7 @@ handle("settings:test", async (e, what) => {
   return `${aiName() || "The AI provider"} answered using ${r.model}: ${r.text.slice(0, 80)}`;
 });
 handle("app:open-settings", () => openSettings());
+handle("app:get-fixes", () => getLatestFixes(true));
 // Sign in with OpenRouter: the browser opens, the person signs in and approves, and the new key arrives here.
 // The suggested $10 credit limit on the new key is only a default; the person can change it on OpenRouter's page.
 handle("openrouter:signin", async () => {
@@ -241,6 +299,10 @@ function smokeTest() {
         o.after = (document.getElementById("orSignIn") || {}).textContent;
         document.getElementById("testAi").click();
         o.test = await wait(() => { const t = document.getElementById("aiOut").textContent; return !/testing/i.test(t) && t; }, 20000);
+        o.preset = (document.getElementById("preset") || {}).value; o.uses = (document.getElementById("uses") || {}).textContent;
+        o.presetOptions = [...document.querySelectorAll("#preset option")].map(x => x.value).join(" ");
+        document.getElementById("getFixes").click();
+        o.fixes = await wait(() => { const t = document.getElementById("fixOut").textContent; return !/Checking/.test(t) && t; }, 30000);
         return o;
       })()`;
       try { report.openrouter = await settingsWin.webContents.executeJavaScript(js2); } catch (e) { report.openrouter = { error: errMsg(e) }; }
