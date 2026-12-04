@@ -1,6 +1,8 @@
-# Foresight Scanner
+# Ansoff
 
 A desktop app for **Step 2 (Scanning) of the Houston Foresight Framework**. Type in a topic, and it searches news, research, government, tech and many other kinds of sources, has an AI pick out signals of change, and keeps your inbox and signal library on your own computer. Its **Negative space** tab shows what people *should* be talking about for your topic but aren't.
+
+It's named for Igor Ansoff, who in 1975 argued that the surprises that matter announce themselves first as "weak signals", the faint early clues that horizon scanning exists to catch. (Until version 1.1 the app was called Foresight Scanner.)
 
 ## Download
 
@@ -8,9 +10,9 @@ Click the one for your computer. The download starts right away.
 
 | Your computer | Download |
 |---|---|
-| **Windows** | [**Download for Windows**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Setup.exe) |
-| **Mac with an Apple chip** (M1, M2, M3, M4…) | [**Download for Mac (Apple chip)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-arm64.dmg) |
-| **Older Mac with an Intel chip** | [**Download for Mac (Intel)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-x64.dmg) |
+| **Windows** | [**Download for Windows**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Setup.exe) |
+| **Mac with an Apple chip** (M1, M2, M3, M4…) | [**Download for Mac (Apple chip)**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Mac-arm64.dmg) |
+| **Older Mac with an Intel chip** | [**Download for Mac (Intel)**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Mac-x64.dmg) |
 
 Not sure which Mac you have? Click the Apple menu (top-left corner of the screen) → **About This Mac**. If it says **Chip: Apple M…**, use the Apple chip download; if it says **Processor: Intel**, use the Intel one.
 
@@ -18,18 +20,18 @@ These links always give you the newest version.
 
 ## Install on Windows
 
-1. Open your **Downloads** folder and double-click **Foresight-Scanner-Setup**.
+1. Open your **Downloads** folder and double-click **Ansoff-Setup**.
 2. Windows may show a blue box saying **"Windows protected your PC"**. This appears because the app is new and not from a big company. Click **More info**, then **Run anyway**.
-3. Click **Next** through the installer, then **Finish**. Foresight Scanner opens, and you'll find it in the Start menu from now on.
+3. Click **Next** through the installer, then **Finish**. Ansoff opens, and you'll find it in the Start menu from now on.
 
 The app updates itself when a new version comes out.
 
 ## Install on Mac
 
-1. Open your **Downloads** folder and double-click the **Foresight-Scanner-Mac** file.
-2. In the window that opens, drag **Foresight Scanner** onto the **Applications** folder.
-3. Open **Applications** and double-click **Foresight Scanner**. The first time, your Mac will say it can't check the app for malicious software, because the app is new and not from a big company. Click **Done** (or **OK**).
-4. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the message about Foresight Scanner. Confirm with your password if asked. You only do this once.
+1. Open your **Downloads** folder and double-click the **Ansoff-Mac** file.
+2. In the window that opens, drag **Ansoff** onto the **Applications** folder.
+3. Open **Applications** and double-click **Ansoff**. The first time, your Mac will say it can't check the app for malicious software, because the app is new and not from a big company. Click **Done** (or **OK**).
+4. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the message about Ansoff. Confirm with your password if asked. You only do this once.
 
 On a Mac, download new versions from the links above when they come out.
 

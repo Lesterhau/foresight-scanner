@@ -28,7 +28,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Foresight Scanner ${TAG#v}" --notes-file .github/release-notes.md --verify-tag
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Ansoff ${TAG#v}" --notes-file .github/release-notes.md --verify-tag
 
   build:
     needs: release

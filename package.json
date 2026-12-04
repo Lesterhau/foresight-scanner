@@ -1,14 +1,14 @@
 {
-  "name": "foresight-scanner",
-  "productName": "Foresight Scanner",
-  "version": "1.0.3",
-  "description": "Horizon-scanning console for Step 2 of the Houston Foresight Framework. Bring your own AI and search keys.",
+  "name": "ansoff",
+  "productName": "Ansoff",
+  "version": "1.1.0",
+  "description": "Ansoff: horizon-scanning console for Step 2 of the Houston Foresight Framework. Bring your own AI and search keys.",
   "main": "main.js",
   "private": true,
   "license": "MIT",
-  "author": "Foresight Scanner contributors",
-  "consoleRepo": "Lesterhau/foresight-scanner",
-  "homepage": "https://github.com/Lesterhau/foresight-scanner",
+  "author": "Ansoff contributors",
+  "consoleRepo": "Lesterhau/ansoff",
+  "homepage": "https://github.com/Lesterhau/ansoff",
   "scripts": {
     "start": "electron .",
     "sync": "node scripts/sync-page.js",
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "io.github.foresight-scanner",
-    "productName": "Foresight Scanner",
+    "productName": "Ansoff",
     "files": [
       "main.js",
       "preload.js",
@@ -34,7 +34,7 @@
       "target": "nsis"
     },
     "nsis": {
-      "artifactName": "Foresight-Scanner-Setup.${ext}",
+      "artifactName": "Ansoff-Setup.${ext}",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true
@@ -59,7 +59,7 @@
       "category": "public.app-category.education"
     },
     "dmg": {
-      "artifactName": "Foresight-Scanner-Mac-${arch}.${ext}"
+      "artifactName": "Ansoff-Mac-${arch}.${ext}"
     }
   },
   "dependencies": {

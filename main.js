@@ -1,4 +1,4 @@
-﻿// Foresight Scanner desktop app: runs the scanning console locally with each person's own API keys.
+﻿// Ansoff (formerly Foresight Scanner) desktop app: runs the scanning console locally with each person's own API keys.
 const { app, BrowserWindow, ipcMain, safeStorage, dialog, shell, Menu } = require("electron");
 const path = require("path");
 const fs = require("fs");
@@ -10,7 +10,9 @@ const pkg = require("./package.json");
 let autoUpdater = null;
 try { autoUpdater = require("electron-updater").autoUpdater; } catch { /* updater not installed in dev */ }
 
-if (process.env.FSD_SMOKE_DIR) app.setPath("userData", process.env.FSD_SMOKE_DIR); // test runs use a throwaway folder
+// The app was called "Foresight Scanner" before 1.1.0. Keep that data folder so nobody loses their scans or keys.
+// Test runs use a throwaway folder instead.
+app.setPath("userData", process.env.FSD_SMOKE_DIR || path.join(app.getPath("appData"), "Foresight Scanner"));
 const DATA = app.getPath("userData");
 const FILES = { store: path.join(DATA, "store.json"), settings: path.join(DATA, "settings.json"), page: path.join(DATA, "console") };
 const KEY_NAMES = ["OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY", "COMPAT_API_KEY", "BRAVE_API_KEY", "OPENALEX_API_KEY", "GITHUB_TOKEN"];
@@ -25,6 +27,7 @@ function writeJson(file, value) { fs.mkdirSync(path.dirname(file), { recursive: 
 
 /* ---------- settings and encrypted keys ---------- */
 let settings = Object.assign({}, DEFAULTS, readJson(FILES.settings, {}));
+if (settings.repo === "Lesterhau/foresight-scanner") settings.repo = pkg.consoleRepo; // the repository was renamed with the app
 const canEncrypt = () => { try { return safeStorage.isEncryptionAvailable(); } catch { return false; } };
 function getKey(name) {
   const k = settings.keys[name]; if (!k) return "";
@@ -78,7 +81,7 @@ function guardLinks(win) {
   win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file:")) { e.preventDefault(); if (/^https?:\/\//i.test(url)) shell.openExternal(url); } });
 }
 function createMain() {
-  mainWin = new BrowserWindow({ width: 1320, height: 900, minWidth: 760, minHeight: 560, title: "Foresight Scanner", backgroundColor: "#f6f4ef", webPreferences });
+  mainWin = new BrowserWindow({ width: 1320, height: 900, minWidth: 760, minHeight: 560, title: "Ansoff", backgroundColor: "#f6f4ef", webPreferences });
   guardLinks(mainWin);
   mainWin.loadFile(path.join(currentPage().dir, "console.html"));
   mainWin.on("closed", () => { mainWin = null; });

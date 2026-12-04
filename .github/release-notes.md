@@ -2,11 +2,11 @@
 
 | Your computer | Click to download |
 |---|---|
-| **Windows** | [**Download for Windows**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Setup.exe) |
-| **Mac with an Apple chip** (M1, M2, M3, M4…) | [**Download for Mac (Apple chip)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-arm64.dmg) |
-| **Older Mac with an Intel chip** | [**Download for Mac (Intel)**](https://github.com/Lesterhau/foresight-scanner/releases/latest/download/Foresight-Scanner-Mac-x64.dmg) |
+| **Windows** | [**Download for Windows**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Setup.exe) |
+| **Mac with an Apple chip** (M1, M2, M3, M4…) | [**Download for Mac (Apple chip)**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Mac-arm64.dmg) |
+| **Older Mac with an Intel chip** | [**Download for Mac (Intel)**](https://github.com/Lesterhau/ansoff/releases/latest/download/Ansoff-Mac-x64.dmg) |
 
-**Step-by-step install instructions** (including what to click when Windows or your Mac shows a warning): see the [project page](https://github.com/Lesterhau/foresight-scanner#download).
+**Step-by-step install instructions** (including what to click when Windows or your Mac shows a warning): see the [project page](https://github.com/Lesterhau/ansoff#download).
 
 Already installed on Windows? The app updates itself; nothing to do.
 
